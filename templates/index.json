@@ -58,7 +58,7 @@
             "step": "Switch to pink when bleeding ends.",
             "color": "#fcd3d6",
             "text_color": "#8b1c3a",
-            "wash_color": "#fae1e3"
+            "wash_color": "#e9c4c9"
           }
         },
         "phase-3": {
@@ -80,7 +80,7 @@
             "step": "Move to yellow when PMS signs appear.",
             "color": "#c9a136",
             "text_color": "#fffaf0",
-            "wash_color": "#f4e3b8"
+            "wash_color": "#e2d3bf"
           }
         }
       },

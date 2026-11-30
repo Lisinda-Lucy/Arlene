@@ -261,6 +261,7 @@
         place(pk, x, y, s, show, flip);
         // rising, a pack comes out from inside the box (behind it); once up, it stands in front of the lid
         pk.style.zIndex = active || together > 0 ? 8 : rise > 0.97 ? 5 : 2;
+        pk.classList.toggle('is-active', !!(active || together > 0));
         if (chapters[i]) chapters[i].style.opacity = active ? clamp((t - 0.06) / 0.08) * (last ? 1 - clamp(gT / 0.4) : 1 - clamp((t - 0.84) / 0.08)) : 0;
         // veils cross-fade from one phase to the next, so the kit is never left bare between chapters
         const cc = (p - 0.46) / span;
