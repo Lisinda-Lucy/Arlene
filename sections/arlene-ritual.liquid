@@ -81,14 +81,24 @@
       </div>
     {%- endfor -%}
 
-    <div class="ritual__obj ritual__front" data-front aria-hidden="true">
+    {%- comment -%} The kit. With a photo: the closed box, and (optional) the open box it dissolves into. Without: a drawn stand-in. {%- endcomment -%}
+    <div class="ritual__obj ritual__front{% if section.settings.box_image != blank %} has-photo{% endif %}" data-front aria-hidden="true">
       {%- if section.settings.box_image != blank -%}
-        <img src="{{ section.settings.box_image | image_url: width: 1200 }}" alt="" width="640" height="400">
+        <img class="ritual__kit" src="{{ section.settings.box_image | image_url: width: 1400 }}" alt="" width="1400" height="820" fetchpriority="high">
+        {%- comment -%} Scene light on the box: window light from the left, the far side falling into shade. Clipped to the box's own shape. {%- endcomment -%}
+        {%- if section.settings.stage_light_map != blank -%}
+          {%- comment -%} The blossom shadows on the wall continue across the box, so it sits in the same light {%- endcomment -%}
+          <span class="ritual__kit-dapple" data-dapple style="background-image:url('{{ section.settings.stage_light_map | image_url: width: 2400 }}');-webkit-mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}');mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}')"></span>
+        {%- endif -%}
+        <span class="ritual__kit-light" style="-webkit-mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}');mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}')"></span>
+        {%- if section.settings.box_open_image != blank -%}
+          <img class="ritual__kit ritual__kit--open" data-kit-open src="{{ section.settings.box_open_image | image_url: width: 1400 }}" alt="" width="1400" height="820" loading="lazy">
+        {%- endif -%}
       {%- else -%}
         <div><img class="ritual__boxlogo" src="{{ 'arlene-logo.png' | asset_url }}" alt="" width="200" height="46"><span>CYCLE SUPPORT</span></div>
       {%- endif -%}
     </div>
-    <div class="ritual__obj ritual__lid" data-lid aria-hidden="true">
+    <div class="ritual__obj ritual__lid{% if section.settings.box_image != blank and section.settings.lid_image == blank %} is-hidden{% endif %}" data-lid aria-hidden="true">
       {%- if section.settings.lid_image != blank -%}<img src="{{ section.settings.lid_image | image_url: width: 1200 }}" alt="" width="640" height="70">{%- endif -%}
     </div>
 
@@ -146,11 +156,13 @@
     { "type": "url", "id": "cta_link", "label": "Button link" },
     { "type": "header", "content": "Stage (the gallery set)" },
     { "type": "image_picker", "id": "stage_image", "label": "Stage image, desktop (16:9, empty set, no product)" },
+    { "type": "image_picker", "id": "stage_light_map", "label": "Stage light map (optional)", "info": "A grayscale copy of the stage image: lets the light and blossom shadows fall across the kit." },
     { "type": "image_picker", "id": "stage_image_mobile", "label": "Stage image, phone (9:16)" },
     { "type": "range", "id": "stage_plinth_y", "label": "Where the kit stands, desktop (% from top of image)", "min": 30, "max": 95, "step": 1, "unit": "%", "default": 66 },
     { "type": "range", "id": "stage_plinth_y_mobile", "label": "Where the kit stands, phone (% from top of image)", "min": 30, "max": 95, "step": 1, "unit": "%", "default": 66 },
     { "type": "header", "content": "Box images" },
-    { "type": "image_picker", "id": "box_image", "label": "Box base (transparent PNG)" },
+    { "type": "image_picker", "id": "box_image", "label": "Kit, closed (transparent PNG, background removed)" },
+    { "type": "image_picker", "id": "box_open_image", "label": "Kit, open (transparent PNG, same camera angle)" },
     { "type": "image_picker", "id": "lid_image", "label": "Box lid (transparent PNG)" },
     { "type": "header", "content": "Why it's different" },
     { "type": "text", "id": "why_line_1", "label": "Line 1", "default": "Most supplements give your body the same thing every day." },

@@ -16,6 +16,19 @@
     const stage = q('[data-stage]');
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
     const n = packs.length || 1, span = 0.64 / n;
+    const kitOpen = q('[data-kit-open]'), kitClosed = q('.ritual__kit:not([data-kit-open])');
+    const dapple = q('[data-dapple]');
+    // Align the light map with the stage image behind the box, so the wall's shadows carry on across the kit
+    const syncDapple = () => {
+      if (!dapple || !bg || !bg.naturalWidth) return;
+      const br = bg.getBoundingClientRect(), fr = front.getBoundingClientRect();
+      const sc = fr.width / (front.offsetWidth || fr.width);
+      const s = Math.max(br.width / bg.naturalWidth, br.height / bg.naturalHeight);
+      const dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
+      const ox = br.left + (br.width - dw) / 2, oy = br.top; // object-position: 50% 0
+      dapple.style.backgroundSize = `${dw / sc}px ${dh / sc}px`;
+      dapple.style.backgroundPosition = `${(ox - fr.left) / sc}px ${(oy - fr.top) / sc}px`;
+    };
     const front = q('[data-front]'), lid = q('[data-lid]'), shadow = q('[data-shadow]'), cast = q('[data-cast]'), caption = q('[data-caption]');
     const bg = q('[data-bg]');
     if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
@@ -23,9 +36,10 @@
     // where the plinth top lands on screen, given how the set image is cropped (object-fit: cover, anchored bottom)
     const plinthOnScreen = (W, H, m) => {
       if (!bg || !bg.naturalWidth) return null;
-      const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
+      // the image box is taller than the stage (a closer crop) and anchored at its top edge
+      const boxH = bg.offsetHeight || H, s = Math.max(W / bg.naturalWidth, boxH / bg.naturalHeight);
       const pct = Number((m && bg.dataset.srcMobile ? bg.dataset.plinthMobile : bg.dataset.plinth) || 66) / 100;
-      return H - bg.naturalHeight * s + bg.naturalHeight * s * pct;
+      return bg.naturalHeight * s * pct;
     };
     const intro = q('[data-intro]'), why = q('[data-why]'), wheel = q('[data-wheel]'), rotG = q('[data-wheel-rot]');
 
@@ -65,12 +79,12 @@
       const p = clamp(-rect.top / (sec.offsetHeight - H));
       const plinth = plinthOnScreen(W, H, m);
       // the box stands on the plinth when there is a set image; otherwise a fixed spot
-      let boxY = plinth !== null ? plinth - H / 2 - (m ? 80 : 100) : (m ? H * 0.27 : H * 0.24);
+      const fh = front.offsetHeight || (m ? 182 : 244), lidH = lid.offsetHeight ? 34 : 0, packH = m ? 144 : 172;
+      let boxY = plinth !== null ? plinth - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
       // never let the box sit on the caption at the foot of the screen
       const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      boxY = Math.min(boxY, capTop - H / 2 - (m ? 80 : 100) - 18);
+      boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
-      const fh = m ? 160 : 200, lidH = 34, packH = m ? 144 : 172;
       const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       const room = H / 2 + boxY + fh / 2 - lidH - 14 - introBottom;
       const sc = clamp(room / fh, 0.6, 1);
@@ -79,10 +93,19 @@
       const boxO = 1 - clamp((p - 0.34) / 0.05);
 
       place(front, 0, boxY, sc, boxO);
+      syncDapple();
+      // with an open-box photo, the closed kit dissolves into the open one as the "lid" moment plays
+      if (kitOpen) { kitOpen.style.opacity = lidT; if (kitClosed) kitClosed.style.opacity = 1 - lidT; }
       // depth: a tight contact shadow where the box meets the floor, and a long soft cast shadow
       // falling away from the window light (light comes from upper left, so the shadow runs right)
+      const fw = front.offsetWidth || 390;
+      shadow.style.width = `${fw * 0.98}px`; shadow.style.marginLeft = `${-fw * 0.49 + fw * 0.02}px`;
+      // the shadow starts at the box's right edge and stretches right, away from the window light
+      const castH = fh * 0.42;
+      cast.style.width = `${fw * 0.8}px`; cast.style.height = `${castH}px`; cast.style.marginLeft = `${fw / 2 - 10}px`;
+      cast.style.transformOrigin = `${-fw / 2 + 10}px 100%`;
       place(shadow, 0, boxY + fh / 2, sc, boxO);
-      place(cast, 0, boxY + fh / 2 - 4, sc, boxO * (1 - lidT * 0.3));
+      place(cast, 0, boxY + fh / 2 - castH + 6, sc, boxO * (1 - lidT * 0.3));
       place(lid, 0, lerp(boxTop - (lidH * sc) / 2, boxTop - (m ? 160 : 200), lidT), sc, 1 - lidT);
       intro.style.opacity = 1 - clamp((p - 0.05) / 0.07);
       intro.style.visibility = p > 0.13 ? 'hidden' : 'visible';
@@ -117,7 +140,7 @@
       place(wheel, wx, wy, (size / 600) * lerp(0.82, 1, wheelIn), wheelIn);
 
       // packs: rise out of the box, then each one takes the wheel's center in turn
-      const gap = (m ? 62 : 96) * sc, top = boxTop - (m ? 80 : 100);
+      const gap = (m ? 72 : 118) * sc, top = boxTop - (m ? 80 : 100);
       const hole = (size * 2 * 215) / 600; // open space inside the dial
       const big = Math.min(m ? 1.15 : 1.7, (hole * 0.86) / packH);
       packs.forEach((pk, i) => {
@@ -138,6 +161,13 @@
     let ticking = false;
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
     new ResizeObserver(frame).observe(stage);
+    // the stage light drifts slowly; keep the light on the box in step while the opening screen is in view
+    if (dapple) {
+      let onScreen = true;
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(front);
+      const loop = () => { if (onScreen && sec.getBoundingClientRect().top > -stage.clientHeight) syncDapple(); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
     frame();
   }
 
