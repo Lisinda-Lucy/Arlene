@@ -1,0 +1,25 @@
+<footer class="a-footer a-band">
+  <div class="a-footer__grid">
+    <div>
+      <a class="a-logo" href="/">ARLENE<sup>®</sup></a>
+      <p>{{ section.settings.tagline | escape }}</p>
+    </div>
+    <div><h4>Shop</h4><a href="#shop">Get the Kit</a><a href="/products/arlene-cycle-support">The Arlene Kit</a></div>
+    <div><h4>Discover</h4><a href="/pages/our-story">Our Story</a><a href="#how-it-works">How It Works</a><a href="/blogs/daily-insights">Daily Insights</a></div>
+    <div><h4>Help</h4><a href="/pages/faqs">FAQs</a><a href="/pages/contact-us">Contact</a><a href="/pages/delivery-returns">Shipping &amp; Returns</a><a href="/pages/privacy-policy">Privacy</a></div>
+  </div>
+  <p class="a-footer__disclaimer">{{ section.settings.disclaimer | escape }} © {{ 'now' | date: '%Y' }} Arlene®</p>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Daily cycle support, phase by phase." },
+    {
+      "type": "textarea", "id": "disclaimer", "label": "Supplement disclaimer",
+      "default": "*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+    }
+  ]
+}
+{% endschema %}

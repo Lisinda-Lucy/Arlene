@@ -1,0 +1,16 @@
+{
+  "name": "arlene-theme",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node preview/build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "liquidjs": "^10.21.0"
+  },
+  "private": true,
+  "type": "module"
+}

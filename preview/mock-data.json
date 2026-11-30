@@ -1,0 +1,14 @@
+{
+  "shop": {
+    "name": "Arlene Cycle Support",
+    "description": "Cycle support supplements for women. Three daily packs, each made for a different phase of your cycle."
+  },
+  "products": {
+    "arlene-cycle-support": {
+      "title": "Arlene Cycle Support",
+      "handle": "arlene-cycle-support",
+      "url": "/products/arlene-cycle-support",
+      "price": 18800
+    }
+  }
+}

@@ -1,0 +1,45 @@
+<header class="a-header" data-header>
+  <div class="a-header__inner">
+    <a class="a-logo" href="/">{{ section.settings.logo_text | escape }}<sup>®</sup></a>
+    <nav class="a-nav" aria-label="Main">
+      {%- for block in section.blocks -%}
+        <a href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+      {%- endfor -%}
+    </nav>
+    <a class="a-header__bag" href="/cart">Bag</a>
+  </div>
+</header>
+<script>
+  (function(){
+    var h=document.querySelector('[data-header]');
+    function on(){h.classList.toggle('is-solid',window.scrollY>window.innerHeight*0.6||!document.querySelector('[data-ritual]'))}
+    addEventListener('scroll',on,{passive:true});document.addEventListener('DOMContentLoaded',on);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "text", "id": "logo_text", "label": "Logo text", "default": "ARLENE" }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Menu link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop" },
+        { "type": "url", "id": "link", "label": "Link", "default": "/collections/all" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "link", "settings": { "label": "Shop", "link": "#shop" } },
+      { "type": "link", "settings": { "label": "How It Works", "link": "#how-it-works" } },
+      { "type": "link", "settings": { "label": "The App", "link": "#app" } },
+      { "type": "link", "settings": { "label": "Our Story", "link": "/pages/our-story" } }
+    ]
+  }
+}
+{% endschema %}

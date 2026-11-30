@@ -1,0 +1,57 @@
+/* Arlene base: brand tokens, type, buttons, header, footer. Loaded on every page. */
+:root{
+  --ivory:#fbf7f1;--cream:#f4ece2;--ink:#5c1a29;--ink2:#7a4450;--muted:#8b6f72;
+  --gold:#b8925a;--gold2:#dcc293;--line:#e3d3c2;
+  --phase1:#9e2a3c;--phase2:#e3a0ad;--phase3:#e6c26a;
+  --gutter:max(5vw,16px);
+  --font-display:"Cormorant Garamond",Georgia,serif;
+  --font-body:Jost,system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font:300 16px/1.6 var(--font-body);overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:1.04;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(46px,6.4vw,84px)}
+h2{font-size:clamp(36px,4.6vw,62px)}
+h3{font-size:clamp(30px,3.4vw,44px)}
+p{margin:.8em 0 0;max-width:52ch}
+.a-sub{font-family:var(--font-display);font-style:italic;font-size:clamp(20px,2.2vw,27px);color:var(--ink2);margin:.35em 0 0}
+.a-band{position:relative;padding-block:clamp(64px,9vw,128px);padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px))}
+.a-wrap{max-width:1240px;margin:0 auto}
+.a-silk{background:radial-gradient(120% 80% at 15% 0%,#fffbf5 0%,transparent 55%),radial-gradient(80% 70% at 100% 100%,#f0dfcf 0%,transparent 60%),linear-gradient(165deg,#f8f0e6,#efe2d2 55%,#f7ece1)}
+.a-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 32px;background:var(--ink);color:#fff;text-decoration:none;font:500 13px var(--font-body);letter-spacing:.2em;border:1px solid var(--ink);border-radius:2px;cursor:pointer;text-transform:uppercase}
+.a-btn:hover{background:#43111d}
+.a-btn--ghost{background:transparent;color:var(--ink)}
+.a-btn--ghost:hover{background:rgba(92,26,41,.06)}
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:10px 16px}
+.skip:focus{left:16px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* header */
+.a-header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+.a-header.is-solid{background:rgba(251,247,241,.94);backdrop-filter:blur(8px);border-bottom-color:var(--line)}
+.a-header__inner{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;margin:0 auto;padding:16px var(--gutter)}
+.a-logo{font-family:var(--font-display);font-size:27px;letter-spacing:.24em;font-weight:600;color:var(--ink);text-decoration:none}
+.a-logo sup{font-size:10px;letter-spacing:0}
+.a-nav{display:flex;gap:28px;font-size:14px;letter-spacing:.05em}
+.a-nav a,.a-header__bag{color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.05em}
+
+/* footer */
+.a-footer{background:#3f111c;color:#ecdccd;font-size:14px}
+.a-footer__grid{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px;max-width:1240px;margin:0 auto}
+.a-footer a{color:#ecdccd;text-decoration:none;display:block;padding:3px 0}
+.a-footer h4{font:500 12px var(--font-body);letter-spacing:.16em;color:var(--gold2);margin:0 0 8px;text-transform:uppercase}
+.a-footer .a-logo{color:#f6e7d8}
+.a-footer__disclaimer{max-width:1240px;margin:36px auto 0;border-top:1px solid #6a2a39;padding-top:18px;font-size:13px;color:#c9b3a6}
+
+/* mobile buy bar */
+.a-buybar{display:none}
+@media(max-width:900px){.a-nav{display:none}.a-footer__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .a-footer__grid{grid-template-columns:minmax(0,1fr)}
+  .a-footer{padding-bottom:96px}
+  .a-buybar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(251,247,241,.97);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));gap:12px;align-items:center;justify-content:space-between;transform:translateY(110%);transition:transform .35s}
+  .a-buybar.is-on{transform:none}
+  .a-buybar .a-btn{flex:1;max-width:220px}
+}

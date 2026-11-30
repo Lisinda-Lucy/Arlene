@@ -1,0 +1,187 @@
+{%- comment -%}
+  The Ritual: the homepage's first act.
+  A pinned scroll story: the box opens, the phase packs rise, each pack takes the stage.
+  All copy is real HTML in the page (crawlable, readable by AI search); the script only animates it.
+  Without the script, or with reduced motion, it reads as a clean static page.
+{%- endcomment -%}
+{{ 'section-arlene-ritual.css' | asset_url | stylesheet_tag }}
+{{ 'arlene-ritual.js' | asset_url | script_tag }}
+
+{%- liquid
+  assign phase_count = section.blocks.size
+  assign cta_url = section.settings.cta_link | default: '#shop'
+-%}
+
+<section class="ritual" data-ritual data-phases="{{ phase_count }}" style="--phases: {{ phase_count }}" aria-label="The Arlene ritual">
+  <div class="ritual__stage a-silk" data-stage>
+    {%- if section.settings.stage_image != blank -%}
+      <img class="ritual__bg" data-bg data-plinth="{{ section.settings.stage_plinth_y }}" data-plinth-mobile="{{ section.settings.stage_plinth_y_mobile }}"
+        src="{{ section.settings.stage_image | image_url: width: 2400 }}"
+        {%- if section.settings.stage_image_mobile != blank %} data-src-mobile="{{ section.settings.stage_image_mobile | image_url: width: 1290 }}"{% endif %}
+        alt="" width="2400" height="1350" fetchpriority="high">
+    {%- endif -%}
+    {%- for block in section.blocks -%}
+      <div class="ritual__wash" data-wash style="--wash: {{ block.settings.wash_color }}"></div>
+    {%- endfor -%}
+    <div class="ritual__petals" data-petals aria-hidden="true"></div>
+
+    <div class="ritual__text ritual__intro" data-intro>
+      <h1>{{ section.settings.heading | escape }}</h1>
+      <p class="a-sub">{{ section.settings.subheading | escape }}</p>
+      <p class="ritual__value">{{ section.settings.value_prop | escape }}</p>
+      {%- if section.settings.highlights != blank -%}
+        <ul class="ritual__highlights">
+          {%- assign highlights = section.settings.highlights | split: '|' -%}
+          {%- for h in highlights -%}<li>{{ h | strip | escape }}</li>{%- endfor -%}
+        </ul>
+      {%- endif -%}
+      <div class="ritual__ctas">
+        <a class="a-btn" href="{{ cta_url }}">{{ section.settings.cta_label | escape }}</a>
+      </div>
+      <p class="ritual__cue" aria-hidden="true">Scroll to open the ritual</p>
+    </div>
+
+    <div class="ritual__text ritual__why" data-why>
+      <h2>{{ section.settings.why_line_1 | escape }}</h2>
+      <p class="a-sub">{{ section.settings.why_line_2 | escape }}</p>
+    </div>
+
+    <div class="ritual__obj ritual__shadow" data-shadow aria-hidden="true"></div>
+    <div class="ritual__obj ritual__wheel" data-wheel aria-hidden="true">
+      <svg viewBox="0 0 600 600"><defs data-wheel-defs></defs><g data-wheel-rot></g><circle cx="300" cy="300" r="170" class="ritual__wheel-hole"/></svg>
+    </div>
+
+    {%- for block in section.blocks -%}
+      <div class="ritual__obj ritual__pack" data-pack data-name="{{ block.settings.name | escape }}" data-color="{{ block.settings.color }}" data-ink="{{ block.settings.text_color }}" {{ block.shopify_attributes }} style="--pack: {{ block.settings.color }}; --pack-ink: {{ block.settings.text_color }}">
+        <div class="ritual__pack-in">
+          <div class="ritual__face">
+            {%- if block.settings.pack_front != blank -%}
+              <img src="{{ block.settings.pack_front | image_url: width: 600 }}" alt="{{ block.settings.name | escape }} pack, front" width="300" height="430" loading="lazy">
+            {%- else -%}
+              <small>ARLENE®</small><strong>{{ block.settings.name | escape }}</strong><small>{{ block.settings.days | escape }}</small>
+            {%- endif -%}
+          </div>
+          <div class="ritual__face ritual__face--back">
+            {%- if block.settings.pack_back != blank -%}
+              <img src="{{ block.settings.pack_back | image_url: width: 600 }}" alt="{{ block.settings.name | escape }} pack, back with capsules" width="300" height="430" loading="lazy">
+            {%- else -%}
+              <small style="color: {{ block.settings.color }}">{{ block.settings.pack_label | escape }}</small>
+              <strong>{{ block.settings.per_day | escape }}</strong>
+              <small>{{ block.settings.pack_count }} packs in your kit</small>
+              <span class="ritual__caps">
+                {%- assign lines = block.settings.ingredients | newline_to_br | split: '<br />' -%}
+                {%- for line in lines -%}<i></i>{%- endfor -%}
+              </span>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+
+    <div class="ritual__obj ritual__front" data-front aria-hidden="true">
+      {%- if section.settings.box_image != blank -%}
+        <img src="{{ section.settings.box_image | image_url: width: 1200 }}" alt="" width="640" height="400">
+      {%- else -%}
+        <div><b>ARLENE</b><span>CYCLE SUPPORT</span></div>
+      {%- endif -%}
+    </div>
+    <div class="ritual__obj ritual__lid" data-lid aria-hidden="true">
+      {%- if section.settings.lid_image != blank -%}<img src="{{ section.settings.lid_image | image_url: width: 1200 }}" alt="" width="640" height="70">{%- endif -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      <article class="ritual__text ritual__chapter" data-chapter>
+        <p class="ritual__days">{{ block.settings.days | escape }} · {{ block.settings.phase_label | escape }}</p>
+        <h2>{{ block.settings.name | escape }}</h2>
+        <p>{{ block.settings.body | escape }}</p>
+        <p class="ritual__dose">{{ block.settings.per_day | escape }} · {{ block.settings.pack_count }} packs in your kit</p>
+        {%- if block.settings.ingredients != blank -%}
+          <ul class="ritual__ingredients" aria-label="Inside the {{ block.settings.pack_label | escape }}">
+            {%- assign lines = block.settings.ingredients | newline_to_br | split: '<br />' -%}
+            {%- for line in lines -%}{%- assign l = line | strip -%}{%- if l != blank -%}<li>{{ l | escape }}</li>{%- endif -%}{%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </article>
+    {%- endfor -%}
+
+  </div>
+</section>
+
+<section class="a-band ritual-how" id="how-it-works" aria-labelledby="how-{{ section.id }}">
+  <div class="a-wrap">
+    <h2 id="how-{{ section.id }}">{{ section.settings.how_heading | escape }}</h2>
+    <ol class="ritual-how__steps">
+      {%- for block in section.blocks -%}
+        <li style="--pack: {{ block.settings.color }}">
+          <span class="ritual-how__dot" aria-hidden="true"></span>
+          <h3>{{ block.settings.step | escape }}</h3>
+          <p>{{ block.settings.name | escape }} · {{ block.settings.days | escape }}</p>
+        </li>
+      {%- endfor -%}
+    </ol>
+    <p class="ritual-how__note">{{ section.settings.how_note | escape }}</p>
+  </div>
+</section>
+
+<div class="a-buybar" data-buybar>
+  <div><b>{{ section.settings.buybar_title | escape }}</b><br><small>{{ section.settings.buybar_note | escape }}</small></div>
+  <a class="a-btn" href="{{ cta_url }}">{{ section.settings.cta_label | escape }}</a>
+</div>
+
+{% schema %}
+{
+  "name": "Arlene ritual",
+  "tag": "div",
+  "class": "section-ritual",
+  "settings": [
+    { "type": "header", "content": "Opening screen" },
+    { "type": "text", "id": "heading", "label": "Heading (H1)", "default": "A new rhythm of being." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Come home to your cycle." },
+    { "type": "textarea", "id": "value_prop", "label": "What we are, in plain words", "info": "Say plainly what Arlene is. This line is what search engines and AI read first.", "default": "Cycle support supplements for women. Three daily packs, each made for a different phase of your cycle, so your body gets what it needs, when it needs it." },
+    { "type": "text", "id": "highlights", "label": "What you get (separate with |)", "default": "28-day kit | 3 phase packs | 90-day app trial included" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Get the Kit" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "header", "content": "Stage (the gallery set)" },
+    { "type": "image_picker", "id": "stage_image", "label": "Stage image, desktop (16:9, empty set, no product)" },
+    { "type": "image_picker", "id": "stage_image_mobile", "label": "Stage image, phone (9:16)" },
+    { "type": "range", "id": "stage_plinth_y", "label": "Where the kit stands, desktop (% from top of image)", "min": 30, "max": 95, "step": 1, "unit": "%", "default": 66 },
+    { "type": "range", "id": "stage_plinth_y_mobile", "label": "Where the kit stands, phone (% from top of image)", "min": 30, "max": 95, "step": 1, "unit": "%", "default": 66 },
+    { "type": "header", "content": "Box images" },
+    { "type": "image_picker", "id": "box_image", "label": "Box base (transparent PNG)" },
+    { "type": "image_picker", "id": "lid_image", "label": "Box lid (transparent PNG)" },
+    { "type": "header", "content": "Why it's different" },
+    { "type": "text", "id": "why_line_1", "label": "Line 1", "default": "Most supplements give your body the same thing every day." },
+    { "type": "text", "id": "why_line_2", "label": "Line 2", "default": "Your body doesn't need the same thing every day." },
+    { "type": "header", "content": "How it works" },
+    { "type": "text", "id": "how_heading", "label": "Heading", "default": "How it works" },
+    { "type": "text", "id": "how_note", "label": "Note", "default": "Take your pack daily with food. One kit lasts a typical 28 to 30 day cycle." },
+    { "type": "header", "content": "Mobile buy bar" },
+    { "type": "text", "id": "buybar_title", "label": "Title", "default": "The Arlene Kit" },
+    { "type": "text", "id": "buybar_note", "label": "Note", "default": "28 days · 3 phase packs" }
+  ],
+  "blocks": [
+    {
+      "type": "phase",
+      "name": "Phase",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Phase name", "default": "Release & Receive" },
+        { "type": "text", "id": "days", "label": "Days", "default": "Days 1–7" },
+        { "type": "text", "id": "phase_label", "label": "Phase label", "default": "Your bleed" },
+        { "type": "text", "id": "pack_label", "label": "Pack name", "default": "On Cycle pack" },
+        { "type": "textarea", "id": "body", "label": "Description", "default": "Support for menstruation, helping your body release, replenish and recover." },
+        { "type": "number", "id": "pack_count", "label": "Packs of this phase in the kit", "default": 14 },
+        { "type": "text", "id": "per_day", "label": "Daily dose", "default": "2 packs a day" },
+        { "type": "textarea", "id": "ingredients", "label": "Ingredients (one per line)", "info": "Later: pull from product metafields so it always matches the product page." },
+        { "type": "text", "id": "step", "label": "How-it-works step", "default": "Start this pack when your period begins." },
+        { "type": "color", "id": "color", "label": "Pack color", "default": "#690713" },
+        { "type": "color", "id": "text_color", "label": "Pack text color", "default": "#fbe9e6" },
+        { "type": "color", "id": "wash_color", "label": "Stage wash color", "default": "#f1cfce" },
+        { "type": "image_picker", "id": "pack_front", "label": "Pack front (transparent PNG)" },
+        { "type": "image_picker", "id": "pack_back", "label": "Pack back (transparent PNG)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Arlene ritual" }]
+}
+{% endschema %}

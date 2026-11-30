@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "ritual": {
+      "type": "arlene-ritual",
+      "settings": {
+        "highlights": "One kit | 3 phase packs | 2 packs a day | 90-day app trial",
+        "cta_link": "#shop",
+        "stage_image": "shopify://shop_images/hero-stage-draft.jpg",
+        "stage_plinth_y": 66
+      },
+      "blocks": {
+        "phase-1": {
+          "type": "phase",
+          "settings": {
+            "name": "Release & Receive",
+            "days": "Days 1–7",
+            "phase_label": "On cycle",
+            "pack_label": "On Cycle pack",
+            "body": "Support for menstruation, helping your body release, replenish and recover.",
+            "pack_count": 14,
+            "per_day": "2 packs a day",
+            "ingredients": "Vitamin E (x2)\nCholine & Inositol\nCopper 2.5mg\nCalcium Magnesium",
+            "step": "Start the red pack when your period begins.",
+            "color": "#690713",
+            "text_color": "#fbe9e6",
+            "wash_color": "#f1d0d0"
+          }
+        },
+        "phase-2": {
+          "type": "phase",
+          "settings": {
+            "name": "Love Is the Medicine",
+            "days": "Days 8–21",
+            "phase_label": "Mid cycle",
+            "pack_label": "Complete pack",
+            "body": "Daily nourishment for energy, vitality and digestion through your follicular and ovulation phases.",
+            "pack_count": 40,
+            "per_day": "2 packs a day",
+            "ingredients": "Vitamin A\nVitamin D\nVitamin E\nCholine & Inositol\nQuercetin\nCalcium Magnesium\nProbiotic with Welmune\nDigestive Enzymes",
+            "step": "Switch to pink when bleeding ends.",
+            "color": "#fcd3d6",
+            "text_color": "#8b1c3a",
+            "wash_color": "#fae1e3"
+          }
+        },
+        "phase-3": {
+          "type": "phase",
+          "settings": {
+            "name": "Become the Observer",
+            "days": "Days 22–28",
+            "phase_label": "PMS",
+            "pack_label": "PMS pack",
+            "body": "Calm, steady support as PMS arrives and your body prepares to begin again.",
+            "pack_count": 14,
+            "per_day": "2 packs a day",
+            "ingredients": "Vitamin B6\nCalcium Magnesium\nVitamin E\nCholine & Inositol",
+            "step": "Move to yellow when PMS signs appear.",
+            "color": "#c9a136",
+            "text_color": "#fffaf0",
+            "wash_color": "#f4e3b8"
+          }
+        }
+      },
+      "block_order": ["phase-1", "phase-2", "phase-3"]
+    }
+  },
+  "order": ["ritual"]
+}
