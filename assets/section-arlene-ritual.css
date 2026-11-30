@@ -1,5 +1,5 @@
 /* Arlene ritual section */
-.ritual{position:relative;height:460vh}
+.ritual{position:relative;height:540vh}
 .ritual__stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .ritual__bg{position:absolute;top:0;left:0;width:100%;max-width:none;height:108%;object-fit:cover;object-position:50% 0}
 .ritual__wash{position:absolute;inset:0;opacity:0;background:radial-gradient(70% 60% at 30% 50%,color-mix(in srgb,var(--wash) 55%,#fff),var(--wash))}
@@ -93,7 +93,7 @@
 .ritual.is-static .ritual__why h2,.ritual.is-static .ritual__why p{margin-left:0}
 
 @media(max-width:700px){
-  .ritual{height:400vh}
+  .ritual{height:470vh}
   .ritual__intro{top:max(9%,84px)}
   .ritual__pack{width:224px;height:260px;margin:-130px 0 0 -112px}
   .ritual__value{font-size:13px}

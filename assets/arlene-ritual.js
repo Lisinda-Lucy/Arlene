@@ -1,8 +1,8 @@
 /* Arlene ritual: scroll-driven unboxing. No dependencies.
    Timeline (0 to 1 of the section's scroll):
-   0.00–0.12 intro  ·  0.10–0.20 "why" line (lid dissolve if an open-box photo is set)  ·  0.22–0.34 packs rise out of the box
-   0.34–0.40 box gives way to the brand cycle wheel
-   0.36–1.00 one chapter per phase: its pack sits in the wheel's center, the wheel turns its segment to face the text */
+   0.00–0.12 intro  ·  0.12–0.33 "why" line, held long enough to read; the packs rise out of the box beneath it (0.15–0.25)
+   0.30–0.36 box gives way to the brand cycle wheel, straight into the first chapter
+   0.34–1.00 one chapter per phase: its pack sits in the wheel's center, the wheel turns its segment to face the text */
 (function () {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
@@ -15,7 +15,7 @@
     const qa = (s) => [...sec.querySelectorAll(s)];
     const stage = q('[data-stage]');
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
-    const n = packs.length || 1, span = 0.64 / n;
+    const n = packs.length || 1, span = 0.66 / n;
     const kitOpen = q('[data-kit-open]'), kitClosed = q('.ritual__kit:not([data-kit-open])');
     const kitClosedImg = () => kitClosed;
     const dapple = q('[data-dapple]');
@@ -132,7 +132,7 @@
       const sc = baked ? 1 : clamp(room / fh, 0.6, 1);
       const boxTop = boxY + fh / 2 - fh * sc; // top edge of the scaled box, relative to stage center
       const lidT = ease(clamp((p - 0.1) / 0.1));
-      const boxO = 1 - clamp((p - 0.34) / 0.05);
+      const boxO = 1 - clamp((p - 0.31) / 0.05);
       if (bgEmpty) bgEmpty.style.opacity = 1 - boxO;
 
       place(front, boxX, boxY, sc, boxO);
@@ -154,13 +154,13 @@
       intro.style.opacity = 1 - clamp((p - 0.05) / 0.07);
       intro.style.visibility = p > 0.13 ? 'hidden' : 'visible';
       caption.style.opacity = 1 - clamp((p - 0.03) / 0.05);
-      why.style.opacity = clamp((p - 0.12) / 0.03) * (1 - clamp((p - 0.2) / 0.03));
+      why.style.opacity = clamp((p - 0.12) / 0.03) * (1 - clamp((p - 0.30) / 0.03));
 
       // wheel: where it sits, how big, and how far it has turned
       const size = m ? Math.min(W * 0.74, H * 0.38) : Math.min(H * 0.74, W * 0.42, 600);
       const wx = m ? 0 : -W * 0.2, wy = m ? -H * 0.21 : 0;
-      const wheelIn = ease(clamp((p - 0.33) / 0.06));
-      const c = clamp((p - 0.36) / span - 0.5, 0, n - 1), ci = Math.floor(c);
+      const wheelIn = ease(clamp((p - 0.30) / 0.06));
+      const c = clamp((p - 0.34) / span - 0.5, 0, n - 1), ci = Math.floor(c);
       const turned = ci + ease(clamp((c - ci - 0.3) / 0.4));
       const facing = m ? 90 : 0; // active segment faces the text: right on desktop, down on phone
       const spin = facing - (turned * step + step / 2);
@@ -184,12 +184,16 @@
       place(wheel, wx, wy, (size / 600) * lerp(0.82, 1, wheelIn), wheelIn);
 
       // packs: rise out of the box, then each one takes the wheel's center in turn
-      const gap = (m ? 72 : 118) * sc, top = boxTop - (m ? 80 : 100);
+      const gap = (m ? 72 : 118) * sc;
+      // the packs rise until their tops sit just under the copy above them, never over it
+      const whyBottom = why.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - H / 2;
+      const visH = packH * packBase * sc;
+      const top = Math.max(boxTop - (m ? 80 : 100), whyBottom + 18 + visH / 2);
       const hole = (size * 2 * 215) / 600; // open space inside the dial
       const big = Math.min((m ? 1.15 : 1.7) * packBase, (hole * 0.86) / packH);
       packs.forEach((pk, i) => {
-        const rise = ease(clamp((p - 0.22 - i * 0.025) / 0.08));
-        const start = 0.36 + i * span, t = clamp((p - start) / span);
+        const rise = ease(clamp((p - 0.15 - i * 0.025) / 0.08));
+        const start = 0.34 + i * span, t = clamp((p - start) / span);
         const active = p >= start && p < start + span;
         const k = active ? ease(clamp(t / 0.2)) * (1 - ease(clamp((t - 0.85) / 0.15))) : 0;
         const pl = pills[i];
@@ -201,7 +205,7 @@
         const fit = pl ? Math.min(big, (hole * (m ? 0.92 : 1.1)) / (packH / (1 - pl.top))) : big;
         const drop = pl ? ((packH * fit * (1 / (1 - pl.top) - 1)) / 2) * (m ? 0.35 : 1) : 0;
         if (pl) pl.draw(active ? Math.round(ease(clamp((t - 0.24) / 0.5)) * (pl.frames - 1)) : 0);
-        const show = p >= 0.36 && !active ? 0 : 1;
+        const show = p >= 0.34 && !active ? 0 : 1;
         place(pk, lerp(boxX + (i - (n - 1) / 2) * gap, wx, k), lerp(lerp(boxTop + (packH * packBase) / 2 + 8, top, rise), wy + drop, k), lerp(sc * packBase, fit, k), show, flip);
         pk.style.zIndex = active ? 6 : 2;
         if (chapters[i]) chapters[i].style.opacity = active ? clamp((t - 0.1) / 0.12) * (1 - clamp((t - 0.84) / 0.12)) : 0;
