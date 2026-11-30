@@ -1,11 +1,17 @@
 /* Arlene ritual section */
-.ritual{position:relative;height:540vh}
+.ritual{position:relative;height:1200vh}
 .ritual__stage{position:sticky;top:0;height:100svh;overflow:hidden}
-.ritual__bg{position:absolute;top:0;left:0;width:100%;max-width:none;height:108%;object-fit:cover;object-position:50% 0}
+.ritual__bg{position:absolute;top:0;left:0;width:100%;max-width:none;height:var(--stage-zoom,122%);object-fit:cover;object-position:50% 0}
 .ritual__wash{position:absolute;inset:0;opacity:0;background:radial-gradient(70% 60% at 30% 50%,color-mix(in srgb,var(--wash) 55%,#fff),var(--wash))}
 
 .ritual__text{position:absolute;opacity:0;will-change:opacity}
 .ritual__intro{left:0;right:0;top:max(14%,116px);text-align:center;padding:0 16px;opacity:1}
+/* legibility over the stone: a soft veil of light behind each block of copy, like the window light falling on it */
+.ritual__intro,.ritual__why{isolation:isolate}
+.ritual__bg~.ritual__intro::before,.ritual__bg~.ritual__why::before{content:"";position:absolute;z-index:-1;inset:-48px -6vw -40px;background:radial-gradient(closest-side,rgba(251,247,241,.82),rgba(251,247,241,.55) 55%,rgba(251,247,241,0));pointer-events:none}
+.ritual__bg~.ritual__intro .a-sub,.ritual__bg~.ritual__why .a-sub{font-weight:400;font-size:clamp(14px,1.15vw,17px);letter-spacing:.26em;color:#3f0f1b}
+.ritual__bg~.ritual__intro h1,.ritual__bg~.ritual__why h2{color:#4a1220}
+.ritual__chapter{z-index:8}
 .ritual__intro h1{font-size:clamp(46px,6vw,86px);font-weight:400;line-height:1.02}
 
 .ritual__intro p{margin-left:auto;margin-right:auto}
@@ -19,6 +25,8 @@
 .ritual__ctas{margin-top:26px}
 .ritual__cue{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:20px}
 .ritual__why{left:0;right:0;top:max(16%,120px);text-align:center;padding:0 16px}
+/* desktop, kit in the scene: the copy moves to a left column, beside the box */
+@media(min-width:701px){.ritual__bg~.ritual__why::before{inset:-60px -60px -60px -8vw;background:radial-gradient(closest-side,rgba(251,247,241,.8),rgba(251,247,241,.5) 60%,rgba(251,247,241,0))}.ritual__bg~.ritual__why{left:max(var(--gutter),env(safe-area-inset-left,0px));right:auto;width:min(40%,540px);top:50%;transform:translateY(-50%);text-align:left;padding:0}.ritual__bg~.ritual__why h2,.ritual__bg~.ritual__why p{margin-left:0}}
 .ritual__why h2{max-width:24ch;margin:0 auto;font-size:clamp(32px,4vw,54px)}
 .ritual__why p{margin-left:auto;margin-right:auto}
 
@@ -50,7 +58,9 @@
 .ritual__wheel svg{width:100%;height:100%;overflow:visible}
 .ritual__wheel [data-wheel-rot]{transform-origin:300px 300px}
 .ritual__wheel [data-seg] path{fill:none;stroke-linecap:round;transition:stroke-width .6s ease,opacity .6s ease}
-.ritual__wheel text{font-family:var(--font-body);font-size:13px;letter-spacing:.32em;text-transform:uppercase;fill:var(--ink)}
+.ritual__wheel text{font-family:var(--font-label);font-size:13px;letter-spacing:.3em;text-transform:uppercase;fill:var(--ink);opacity:.5;transition:font-size .5s ease,opacity .5s ease}
+/* the phase in use: larger, darker, with a light halo so it reads over the stone */
+.ritual__wheel [data-seg].is-on text{font-size:20px;letter-spacing:.22em;fill:#4a1220;opacity:1;paint-order:stroke;stroke:rgba(251,244,242,.9);stroke-width:5px;stroke-linejoin:round}
 .ritual__wheel .tick{stroke:var(--gold);stroke-width:1}
 .ritual__wheel .tick.major{stroke-width:1.6}
 .ritual__wheel .ring{fill:none;stroke:var(--gold);stroke-width:.8;opacity:.7}
@@ -93,7 +103,7 @@
 .ritual.is-static .ritual__why h2,.ritual.is-static .ritual__why p{margin-left:0}
 
 @media(max-width:700px){
-  .ritual{height:470vh}
+  .ritual{height:1050vh}
   .ritual__intro{top:max(9%,84px)}
   .ritual__pack{width:224px;height:260px;margin:-130px 0 0 -112px}
   .ritual__value{font-size:13px}
@@ -102,6 +112,7 @@
   .ritual__front{height:182px;margin-top:-91px}
   .ritual__front.has-photo{width:310px;height:182px;margin-left:-155px;margin-top:-91px}
   .ritual__front b{font-size:32px}
+  .ritual__bg{--stage-zoom:108%}
   .ritual__chapter{left:max(var(--gutter),env(safe-area-inset-left,0px));top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:none}
   .ritual__chapter h2{font-size:30px}
   .ritual__chapter p{font-size:15px}
