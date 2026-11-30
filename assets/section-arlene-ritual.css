@@ -136,3 +136,6 @@
 @media(min-width:701px){.ritual__bg~.ritual__chapter{max-width:min(46vw,580px);margin-left:-34px}}
 @media(max-width:700px){.ritual__bg~.ritual__chapter{padding:18px 20px 20px;left:12px;right:12px}}
 @media(max-width:700px){.ritual__highlights{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;letter-spacing:.16em}.ritual__highlights li{white-space:normal}.ritual__highlights li+li::before{display:none}}
+.ritual__fadeout{position:absolute;left:0;right:0;bottom:0;height:min(30vh,260px);z-index:10;background:linear-gradient(180deg,rgba(244,236,226,0),var(--cream) 92%);opacity:0;pointer-events:none}
+.ritual-how{padding-top:clamp(36px,4.5vw,64px)}
+.ritual.is-static .ritual__fadeout{display:none}

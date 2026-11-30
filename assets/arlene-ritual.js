@@ -54,7 +54,7 @@
       if (bgEmpty) bgEmpty.style.objectPosition = bg.style.objectPosition;
       return { ox, dw, dh, cx: ox + dw * bx, base: dh * by, width: dw * bw };
     };
-    const close = q('[data-close]'), washFull = q('[data-wash-full]');
+    const close = q('[data-close]'), washFull = q('[data-wash-full]'), fadeout = q('[data-fadeout]');
     const intro = q('[data-intro]'), why = q('[data-why]'), wheel = q('[data-wheel]'), rotG = q('[data-wheel-rot]');
 
     // The cycle dial: a fine gold ring with 28 day marks, like a watch's minute track.
@@ -150,7 +150,8 @@
       const gT = clamp((p - 0.893) / 0.03);
       const together = 1 - (1 - gT) ** 3;
       // once the section is done and scrolling away, the dial leaves the way it came: shrinking to 82% as it fades
-      const leave = ease(clamp((H - rect.bottom) / (H * 0.45)));
+      const leave = ease(clamp((H - rect.bottom) / (H * 0.4)));
+      if (fadeout) fadeout.style.opacity = leave;
       // the full cycle brings the kit back to full strength on desktop (its sachets are up in the dial); the copy sits above it
       // the full cycle keeps the chapters' look: the kit at its normal size, faint behind a soft wash, copy over it
       // the kit stays solid; a coloured veil is laid over it in the chapters, so it reads through the layer
