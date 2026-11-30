@@ -1,6 +1,6 @@
 /* Arlene ritual: scroll-driven unboxing. No dependencies.
    Timeline (0 to 1 of the section's scroll):
-   0.00–0.12 intro  ·  0.10–0.20 lid lifts + "why" line  ·  0.22–0.34 packs rise
+   0.00–0.12 intro  ·  0.10–0.20 "why" line (lid dissolve if an open-box photo is set)  ·  0.22–0.34 packs rise out of the box
    0.34–0.40 box gives way to the brand cycle wheel
    0.36–1.00 one chapter per phase: its pack sits in the wheel's center, the wheel turns its segment to face the text */
 (function () {
@@ -17,6 +17,7 @@
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
     const n = packs.length || 1, span = 0.64 / n;
     const kitOpen = q('[data-kit-open]'), kitClosed = q('.ritual__kit:not([data-kit-open])');
+    const kitClosedImg = () => kitClosed;
     const dapple = q('[data-dapple]');
     // Align the light map with the stage image behind the box, so the wall's shadows carry on across the kit
     const syncDapple = () => {
@@ -25,21 +26,32 @@
       const sc = fr.width / (front.offsetWidth || fr.width);
       const s = Math.max(br.width / bg.naturalWidth, br.height / bg.naturalHeight);
       const dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
-      const ox = br.left + (br.width - dw) / 2, oy = br.top; // object-position: 50% 0
+      const ox = br.left + (geo ? geo.ox : (br.width - dw) / 2), oy = br.top;
       dapple.style.backgroundSize = `${dw / sc}px ${dh / sc}px`;
       dapple.style.backgroundPosition = `${(ox - fr.left) / sc}px ${(oy - fr.top) / sc}px`;
     };
     const front = q('[data-front]'), lid = q('[data-lid]'), shadow = q('[data-shadow]'), cast = q('[data-cast]'), caption = q('[data-caption]');
-    const bg = q('[data-bg]');
+    const bg = q('[data-bg]'), bgEmpty = q('[data-bg-empty]');
+    const baked = front.classList.contains('is-baked');
     if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
     if (bg && !bg.complete) bg.addEventListener('load', () => frame(), { once: true });
-    // where the plinth top lands on screen, given how the set image is cropped (object-fit: cover, anchored bottom)
-    const plinthOnScreen = (W, H, m) => {
+    if (kitClosedImg() && !kitClosedImg().complete) kitClosedImg().addEventListener('load', () => frame(), { once: true });
+    // Where the kit stands in the stage image: its center, width and base, as % of the image (set in the theme editor).
+    // The image is cropped with object-fit: cover; on phones the crop is centered on the kit, not the image.
+    let geo = null;
+    const stageGeometry = (W, H, m) => {
       if (!bg || !bg.naturalWidth) return null;
-      // the image box is taller than the stage (a closer crop) and anchored at its top edge
-      const boxH = bg.offsetHeight || H, s = Math.max(W / bg.naturalWidth, boxH / bg.naturalHeight);
-      const pct = Number((m && bg.dataset.srcMobile ? bg.dataset.plinthMobile : bg.dataset.plinth) || 66) / 100;
-      return bg.naturalHeight * s * pct;
+      const useMobile = m && bg.dataset.srcMobile;
+      const bx = Number((useMobile ? bg.dataset.boxXMobile : bg.dataset.boxX) || 50) / 100;
+      const bw = Number((useMobile ? bg.dataset.boxWMobile : bg.dataset.boxW) || 30) / 100;
+      const by = Number((useMobile ? bg.dataset.plinthMobile : bg.dataset.plinth) || 66) / 100;
+      const bh = bg.offsetHeight || H, s = Math.max(W / bg.naturalWidth, bh / bg.naturalHeight);
+      const dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
+      let ox = (W - dw) / 2;
+      if (m) ox = clamp(W / 2 - dw * bx, W - dw, 0);
+      bg.style.objectPosition = `${ox.toFixed(1)}px 0`;
+      if (bgEmpty) bgEmpty.style.objectPosition = bg.style.objectPosition;
+      return { ox, dw, dh, cx: ox + dw * bx, base: dh * by, width: dw * bw };
     };
     const intro = q('[data-intro]'), why = q('[data-why]'), wheel = q('[data-wheel]'), rotG = q('[data-wheel-rot]');
 
@@ -67,6 +79,28 @@
     const labels = segEls.map((g) => g.querySelector('textPath'));
     const buybar = document.querySelector('[data-buybar]');
 
+    // Pills animation: a frame sheet drawn onto a canvas, frame chosen by scroll. Loaded only once the visitor starts to scroll.
+    const pills = packs.map((pk) => {
+      const cv = pk.querySelector('[data-pills]');
+      if (!cv) return null;
+      const o = { cv, img: pk.querySelector('.ritual__pack-img'), frames: Number(cv.dataset.frames) || 32, cols: Number(cv.dataset.cols) || 8,
+        top: Number(cv.dataset.packTop || 43.8) / 100, sheet: null, shown: -1 };
+      cv.style.height = `${100 / (1 - o.top)}%`;
+      o.load = () => {
+        if (o.sheet) return; o.sheet = new Image(); o.sheet.decoding = 'async'; o.sheet.src = cv.dataset.src;
+        o.sheet.onload = () => { o.fw = o.sheet.naturalWidth / o.cols; o.fh = o.sheet.naturalHeight / Math.ceil(o.frames / o.cols); cv.width = o.fw; cv.height = o.fh; o.shown = -1; frame(); };
+      };
+      o.draw = (f) => {
+        const on = f > 0 && o.sheet && o.sheet.complete && o.fw;
+        cv.style.opacity = on ? 1 : 0; if (o.img) o.img.style.opacity = on ? 0 : 1;
+        if (!on || f === o.shown) return;
+        const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, o.fw, o.fh);
+        ctx.drawImage(o.sheet, (f % o.cols) * o.fw, Math.floor(f / o.cols) * o.fh, o.fw, o.fh, 0, 0, o.fw, o.fh);
+        o.shown = f;
+      };
+      return o;
+    });
+
     const place = (el, x, y, sc, o, rot) => {
       el.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
       el.style.opacity = o;
@@ -77,22 +111,31 @@
       const W = stage.clientWidth, H = stage.clientHeight, m = W < 700;
       const rect = sec.getBoundingClientRect();
       const p = clamp(-rect.top / (sec.offsetHeight - H));
-      const plinth = plinthOnScreen(W, H, m);
-      // the box stands on the plinth when there is a set image; otherwise a fixed spot
-      const fh = front.offsetHeight || (m ? 182 : 244), lidH = lid.offsetHeight ? 34 : 0, packH = m ? 144 : 172;
-      let boxY = plinth !== null ? plinth - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
+      geo = stageGeometry(W, H, m);
+      // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
+      if (geo && front.classList.contains('has-photo')) {
+        const ratio = kitClosed && kitClosed.naturalWidth ? kitClosed.naturalHeight / kitClosed.naturalWidth : 820 / 1400;
+        // a kit cut from the scene must match the scene exactly; a separate photo is kept to a sensible size
+        const w = baked ? geo.width : Math.min(geo.width, W * 0.84), h = w * ratio;
+        front.style.width = `${w}px`; front.style.height = `${h}px`;
+        front.style.marginLeft = `${-w / 2}px`; front.style.marginTop = `${-h / 2}px`;
+      }
+      const fh = front.offsetHeight || (m ? 182 : 244), lidH = lid.offsetHeight ? 34 : 0, packH = (packs[0] && packs[0].offsetHeight) || (m ? 260 : 348), packBase = 0.5; // packs are laid out at 2x and shown at half size, so they stay sharp when enlarged
+      const boxX = geo && front.classList.contains('has-photo') ? geo.cx - W / 2 : 0;
+      let boxY = geo ? geo.base - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
       // never let the box sit on the caption at the foot of the screen
       const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
+      if (!baked) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
       const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       const room = H / 2 + boxY + fh / 2 - lidH - 14 - introBottom;
-      const sc = clamp(room / fh, 0.6, 1);
+      const sc = baked ? 1 : clamp(room / fh, 0.6, 1);
       const boxTop = boxY + fh / 2 - fh * sc; // top edge of the scaled box, relative to stage center
       const lidT = ease(clamp((p - 0.1) / 0.1));
       const boxO = 1 - clamp((p - 0.34) / 0.05);
+      if (bgEmpty) bgEmpty.style.opacity = 1 - boxO;
 
-      place(front, 0, boxY, sc, boxO);
+      place(front, boxX, boxY, sc, boxO);
       syncDapple();
       // with an open-box photo, the closed kit dissolves into the open one as the "lid" moment plays
       if (kitOpen) { kitOpen.style.opacity = lidT; if (kitClosed) kitClosed.style.opacity = 1 - lidT; }
@@ -104,9 +147,10 @@
       const castH = fh * 0.42;
       cast.style.width = `${fw * 0.8}px`; cast.style.height = `${castH}px`; cast.style.marginLeft = `${fw / 2 - 10}px`;
       cast.style.transformOrigin = `${-fw / 2 + 10}px 100%`;
-      place(shadow, 0, boxY + fh / 2, sc, boxO);
-      place(cast, 0, boxY + fh / 2 - castH + 6, sc, boxO * (1 - lidT * 0.3));
-      place(lid, 0, lerp(boxTop - (lidH * sc) / 2, boxTop - (m ? 160 : 200), lidT), sc, 1 - lidT);
+      place(shadow, boxX, boxY + fh / 2, sc, boxO);
+      // a designed scene carries its own floor shadow, so the drawn cast shadow is only for the plain stage
+      place(cast, boxX, boxY + fh / 2 - castH + 6, sc, geo ? 0 : boxO * (1 - lidT * 0.3));
+      place(lid, boxX, lerp(boxTop - (lidH * sc) / 2, boxTop - (m ? 160 : 200), lidT), sc, 1 - lidT);
       intro.style.opacity = 1 - clamp((p - 0.05) / 0.07);
       intro.style.visibility = p > 0.13 ? 'hidden' : 'visible';
       caption.style.opacity = 1 - clamp((p - 0.03) / 0.05);
@@ -142,15 +186,23 @@
       // packs: rise out of the box, then each one takes the wheel's center in turn
       const gap = (m ? 72 : 118) * sc, top = boxTop - (m ? 80 : 100);
       const hole = (size * 2 * 215) / 600; // open space inside the dial
-      const big = Math.min(m ? 1.15 : 1.7, (hole * 0.86) / packH);
+      const big = Math.min((m ? 1.15 : 1.7) * packBase, (hole * 0.86) / packH);
       packs.forEach((pk, i) => {
         const rise = ease(clamp((p - 0.22 - i * 0.025) / 0.08));
         const start = 0.36 + i * span, t = clamp((p - start) / span);
         const active = p >= start && p < start + span;
         const k = active ? ease(clamp(t / 0.2)) * (1 - ease(clamp((t - 0.85) / 0.15))) : 0;
-        const flip = active ? 180 * ease(clamp((t - 0.32) / 0.2)) - 180 * ease(clamp((t - 0.82) / 0.12)) : 0;
+        const pl = pills[i];
+        if (pl && p > 0.02) pl.load();
+        // a pack with a pills animation plays it instead of turning over; it sits a little lower so the pills rise into the dial
+        const photoOnly = pk.classList.contains('has-photo') && !pk.querySelector('.ritual__face--back img');
+        const flip = pl || photoOnly ? 0 : active ? 180 * ease(clamp((t - 0.32) / 0.2)) - 180 * ease(clamp((t - 0.82) / 0.12)) : 0;
+        // on phones the phase name sits at the bottom of the dial, so the sachet stays smaller and higher
+        const fit = pl ? Math.min(big, (hole * (m ? 0.92 : 1.1)) / (packH / (1 - pl.top))) : big;
+        const drop = pl ? ((packH * fit * (1 / (1 - pl.top) - 1)) / 2) * (m ? 0.35 : 1) : 0;
+        if (pl) pl.draw(active ? Math.round(ease(clamp((t - 0.24) / 0.5)) * (pl.frames - 1)) : 0);
         const show = p >= 0.36 && !active ? 0 : 1;
-        place(pk, lerp((i - (n - 1) / 2) * gap, wx, k), lerp(lerp(boxTop + packH / 2 + 8, top, rise), wy, k), lerp(sc, big, k), show, flip);
+        place(pk, lerp(boxX + (i - (n - 1) / 2) * gap, wx, k), lerp(lerp(boxTop + (packH * packBase) / 2 + 8, top, rise), wy + drop, k), lerp(sc * packBase, fit, k), show, flip);
         pk.style.zIndex = active ? 6 : 2;
         if (chapters[i]) chapters[i].style.opacity = active ? clamp((t - 0.1) / 0.12) * (1 - clamp((t - 0.84) / 0.12)) : 0;
         if (washes[i]) washes[i].style.opacity = (active ? Math.min(clamp(t / 0.15), 1 - clamp((t - 0.9) / 0.1)) : 0) * (bg ? 0.7 : 1);
@@ -161,13 +213,6 @@
     let ticking = false;
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
     new ResizeObserver(frame).observe(stage);
-    // the stage light drifts slowly; keep the light on the box in step while the opening screen is in view
-    if (dapple) {
-      let onScreen = true;
-      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(front);
-      const loop = () => { if (onScreen && sec.getBoundingClientRect().top > -stage.clientHeight) syncDapple(); requestAnimationFrame(loop); };
-      requestAnimationFrame(loop);
-    }
     frame();
   }
 
