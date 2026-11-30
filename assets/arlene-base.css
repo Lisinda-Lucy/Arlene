@@ -1,7 +1,7 @@
 /* Arlene base: brand tokens, type, buttons, header, footer. Loaded on every page. */
 :root{
   --ivory:#fbf7f1;--cream:#f4ece2;--ink:#5c1a29;--ink2:#7a4450;--muted:#8b6f72;
-  --gold:#b8925a;--gold2:#dcc293;--line:#e3d3c2;
+  --gold:#b8925a;--brand:#85193c;--gold2:#dcc293;--line:#e3d3c2;
   --phase1:#9e2a3c;--phase2:#e3a0ad;--phase3:#e6c26a;
   --gutter:max(5vw,16px);
   --font-display:"Cormorant Garamond",Georgia,serif;
@@ -33,7 +33,8 @@ p{margin:.8em 0 0;max-width:52ch}
 .a-header.is-solid{background:rgba(251,247,241,.94);backdrop-filter:blur(8px);border-bottom-color:var(--line)}
 .a-header__inner{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;margin:0 auto;padding:16px var(--gutter)}
 .a-logo{font-family:var(--font-display);font-size:27px;letter-spacing:.24em;font-weight:600;color:var(--ink);text-decoration:none}
-.a-logo sup{font-size:10px;letter-spacing:0}
+.a-logo img{display:block;width:clamp(104px,9vw,132px);height:auto}
+.a-footer .a-logo img{width:150px}
 .a-nav{display:flex;gap:28px;font-size:14px;letter-spacing:.05em}
 .a-nav a,.a-header__bag{color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.05em}
 

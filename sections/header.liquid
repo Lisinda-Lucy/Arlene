@@ -1,6 +1,12 @@
 <header class="a-header" data-header>
   <div class="a-header__inner">
-    <a class="a-logo" href="/">{{ section.settings.logo_text | escape }}<sup>®</sup></a>
+    <a class="a-logo" href="/" aria-label="Arlene home">
+      {%- if section.settings.logo != blank -%}
+        <img src="{{ section.settings.logo | image_url: width: 400 }}" alt="Arlene" width="200" height="46">
+      {%- else -%}
+        <img src="{{ 'arlene-logo.png' | asset_url }}" alt="Arlene" width="200" height="46">
+      {%- endif -%}
+    </a>
     <nav class="a-nav" aria-label="Main">
       {%- for block in section.blocks -%}
         <a href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
@@ -21,7 +27,7 @@
 {
   "name": "Header",
   "settings": [
-    { "type": "text", "id": "logo_text", "label": "Logo text", "default": "ARLENE" }
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Transparent PNG or SVG. Leave empty to use the built-in Arlene logo." }
   ],
   "blocks": [
     {

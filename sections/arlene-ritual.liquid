@@ -23,11 +23,17 @@
     {%- for block in section.blocks -%}
       <div class="ritual__wash" data-wash style="--wash: {{ block.settings.wash_color }}"></div>
     {%- endfor -%}
-    <div class="ritual__petals" data-petals aria-hidden="true"></div>
 
     <div class="ritual__text ritual__intro" data-intro>
       <h1>{{ section.settings.heading | escape }}</h1>
       <p class="a-sub">{{ section.settings.subheading | escape }}</p>
+      <div class="ritual__ctas">
+        <a class="a-btn" href="{{ cta_url }}">{{ section.settings.cta_label | escape }}</a>
+      </div>
+    </div>
+
+    {%- comment -%} What Arlene is, in plain words: first in the page for search and AI, set as a quiet caption at the foot of the opening screen {%- endcomment -%}
+    <div class="ritual__text ritual__caption" data-caption>
       <p class="ritual__value">{{ section.settings.value_prop | escape }}</p>
       {%- if section.settings.highlights != blank -%}
         <ul class="ritual__highlights">
@@ -35,10 +41,6 @@
           {%- for h in highlights -%}<li>{{ h | strip | escape }}</li>{%- endfor -%}
         </ul>
       {%- endif -%}
-      <div class="ritual__ctas">
-        <a class="a-btn" href="{{ cta_url }}">{{ section.settings.cta_label | escape }}</a>
-      </div>
-      <p class="ritual__cue" aria-hidden="true">Scroll to open the ritual</p>
     </div>
 
     <div class="ritual__text ritual__why" data-why>
@@ -46,9 +48,10 @@
       <p class="a-sub">{{ section.settings.why_line_2 | escape }}</p>
     </div>
 
+    <div class="ritual__obj ritual__cast" data-cast aria-hidden="true"></div>
     <div class="ritual__obj ritual__shadow" data-shadow aria-hidden="true"></div>
     <div class="ritual__obj ritual__wheel" data-wheel aria-hidden="true">
-      <svg viewBox="0 0 600 600"><defs data-wheel-defs></defs><g data-wheel-rot></g><circle cx="300" cy="300" r="170" class="ritual__wheel-hole"/></svg>
+      <svg viewBox="0 0 600 600"><defs data-wheel-defs></defs><g data-wheel-rot></g></svg>
     </div>
 
     {%- for block in section.blocks -%}
@@ -82,7 +85,7 @@
       {%- if section.settings.box_image != blank -%}
         <img src="{{ section.settings.box_image | image_url: width: 1200 }}" alt="" width="640" height="400">
       {%- else -%}
-        <div><b>ARLENE</b><span>CYCLE SUPPORT</span></div>
+        <div><img class="ritual__boxlogo" src="{{ 'arlene-logo.png' | asset_url }}" alt="" width="200" height="46"><span>CYCLE SUPPORT</span></div>
       {%- endif -%}
     </div>
     <div class="ritual__obj ritual__lid" data-lid aria-hidden="true">

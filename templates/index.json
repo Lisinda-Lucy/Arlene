@@ -5,8 +5,8 @@
       "settings": {
         "highlights": "One kit | 3 phase packs | 2 packs a day | 90-day app trial",
         "cta_link": "#shop",
-        "stage_image": "shopify://shop_images/hero-stage-draft.jpg",
-        "stage_plinth_y": 66
+        "stage_image": "shopify://shop_images/hero-stage.jpg",
+        "stage_plinth_y": 67
       },
       "blocks": {
         "phase-1": {

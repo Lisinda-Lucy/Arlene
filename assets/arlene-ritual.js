@@ -16,7 +16,7 @@
     const stage = q('[data-stage]');
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
     const n = packs.length || 1, span = 0.64 / n;
-    const front = q('[data-front]'), lid = q('[data-lid]'), shadow = q('[data-shadow]');
+    const front = q('[data-front]'), lid = q('[data-lid]'), shadow = q('[data-shadow]'), cast = q('[data-cast]'), caption = q('[data-caption]');
     const bg = q('[data-bg]');
     if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
     if (bg && !bg.complete) bg.addEventListener('load', () => frame(), { once: true });
@@ -29,29 +29,29 @@
     };
     const intro = q('[data-intro]'), why = q('[data-why]'), wheel = q('[data-wheel]'), rotG = q('[data-wheel-rot]');
 
-    // Cycle wheel: one segment per phase, colors and names from the phase blocks
-    const R = 292, r0 = 178, mid = 236, gapDeg = 2.2, step = 360 / n;
+    // The cycle dial: a fine gold ring with 28 day marks, like a watch's minute track.
+    // Each phase is an arc in its pack color, sized to its days; names sit inside the ring.
+    const step = 360 / n, arcR = 262, ringR = 286, mid = 236, gapDeg = 1.6;
     const pt = (rad, deg) => { const a = (deg * Math.PI) / 180; return `${(300 + rad * Math.cos(a)).toFixed(2)} ${(300 + rad * Math.sin(a)).toFixed(2)}`; };
     const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let defs = '', segs = '';
+    let defs = '', segs = `<circle class="ring" cx="300" cy="300" r="${ringR}"/>`;
+    for (let d = 0; d < 28; d++) {
+      const deg = (d / 28) * 360, major = d % 7 === 0;
+      segs += `<line class="tick${major ? ' major' : ''}" x1="${pt(ringR + 2, deg).split(' ')[0]}" y1="${pt(ringR + 2, deg).split(' ')[1]}" x2="${pt(ringR + (major ? 16 : 9), deg).split(' ')[0]}" y2="${pt(ringR + (major ? 16 : 9), deg).split(' ')[1]}"/>`;
+    }
     packs.forEach((pk, i) => {
       const a0 = i * step + gapDeg, a1 = (i + 1) * step - gapDeg, large = a1 - a0 > 180 ? 1 : 0, id = `${sec.id || 'r'}-arc-${i}`;
-      // two label paths per segment; the one used depends on where the segment currently sits, so names always read upright
+      // two label paths per phase; the one used depends on where it currently sits, so names always read upright
       defs += `<path id="${id}-top" d="M ${pt(mid, a0 + 4)} A ${mid} ${mid} 0 ${large} 1 ${pt(mid, a1 - 4)}"/>` +
         `<path id="${id}-bot" d="M ${pt(mid, a1 - 4)} A ${mid} ${mid} 0 ${large} 0 ${pt(mid, a0 + 4)}"/>`;
-      segs += `<g data-seg><path d="M ${pt(R, a0)} A ${R} ${R} 0 ${large} 1 ${pt(R, a1)} L ${pt(r0, a1)} A ${r0} ${r0} 0 ${large} 0 ${pt(r0, a0)} Z" fill="${esc(pk.dataset.color)}"/>` +
-        `<text fill="${esc(pk.dataset.ink)}" dominant-baseline="central"><textPath data-label="${id}" href="#${id}-top" startOffset="50%" text-anchor="middle">${esc(pk.dataset.name)}</textPath></text></g>`;
+      segs += `<g data-seg><path d="M ${pt(arcR, a0)} A ${arcR} ${arcR} 0 ${large} 1 ${pt(arcR, a1)}" stroke="${esc(pk.dataset.color)}"/>` +
+        `<text dominant-baseline="central"><textPath data-label="${id}" href="#${id}-top" startOffset="50%" text-anchor="middle">${esc(pk.dataset.name)}</textPath></text></g>`;
     });
     q('[data-wheel-defs]').innerHTML = defs;
     rotG.innerHTML = segs;
-    const segEls = [...rotG.children];
+    const segEls = [...rotG.querySelectorAll('[data-seg]')];
     const labels = segEls.map((g) => g.querySelector('textPath'));
     const buybar = document.querySelector('[data-buybar]');
-
-    // petals: a few, seeded so they look the same every visit
-    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    q('[data-petals]').innerHTML = Array.from({ length: 9 }, () =>
-      `<span style="left:${(r() * 100).toFixed(1)}%;animation-duration:${(14 + r() * 12).toFixed(1)}s;animation-delay:-${(r() * 20).toFixed(1)}s;scale:${(0.6 + r() * 0.7).toFixed(2)}"></span>`).join('');
 
     const place = (el, x, y, sc, o, rot) => {
       el.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
@@ -65,7 +65,10 @@
       const p = clamp(-rect.top / (sec.offsetHeight - H));
       const plinth = plinthOnScreen(W, H, m);
       // the box stands on the plinth when there is a set image; otherwise a fixed spot
-      const boxY = plinth !== null ? plinth - H / 2 - (m ? 80 : 100) : (m ? H * 0.27 : H * 0.24);
+      let boxY = plinth !== null ? plinth - H / 2 - (m ? 80 : 100) : (m ? H * 0.27 : H * 0.24);
+      // never let the box sit on the caption at the foot of the screen
+      const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      boxY = Math.min(boxY, capTop - H / 2 - (m ? 80 : 100) - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
       const fh = m ? 160 : 200, lidH = 34, packH = m ? 144 : 172;
       const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
@@ -76,10 +79,14 @@
       const boxO = 1 - clamp((p - 0.34) / 0.05);
 
       place(front, 0, boxY, sc, boxO);
-      place(shadow, 0, boxY + fh / 2 + 12, sc, boxO);
+      // depth: a tight contact shadow where the box meets the floor, and a long soft cast shadow
+      // falling away from the window light (light comes from upper left, so the shadow runs right)
+      place(shadow, 0, boxY + fh / 2, sc, boxO);
+      place(cast, 0, boxY + fh / 2 - 4, sc, boxO * (1 - lidT * 0.3));
       place(lid, 0, lerp(boxTop - (lidH * sc) / 2, boxTop - (m ? 160 : 200), lidT), sc, 1 - lidT);
       intro.style.opacity = 1 - clamp((p - 0.05) / 0.07);
       intro.style.visibility = p > 0.13 ? 'hidden' : 'visible';
+      caption.style.opacity = 1 - clamp((p - 0.03) / 0.05);
       why.style.opacity = clamp((p - 0.12) / 0.03) * (1 - clamp((p - 0.2) / 0.03));
 
       // wheel: where it sits, how big, and how far it has turned
@@ -102,14 +109,16 @@
       });
       const activeSeg = Math.round(turned);
       segEls.forEach((g, i) => {
-        const a = ((i * step + step / 2) * Math.PI) / 180, out = i === activeSeg ? 12 : 0;
-        g.style.transform = `translate(${(Math.cos(a) * out).toFixed(1)}px,${(Math.sin(a) * out).toFixed(1)}px)`;
+        const path = g.firstElementChild, on = i === activeSeg;
+        path.style.strokeWidth = on ? 7 : 2.5;
+        path.style.opacity = on ? 1 : 0.45;
+        g.lastElementChild.style.opacity = on ? 1 : 0.5;
       });
       place(wheel, wx, wy, (size / 600) * lerp(0.82, 1, wheelIn), wheelIn);
 
       // packs: rise out of the box, then each one takes the wheel's center in turn
       const gap = (m ? 62 : 96) * sc, top = boxTop - (m ? 80 : 100);
-      const hole = (size * 2 * 170) / 600;
+      const hole = (size * 2 * 215) / 600; // open space inside the dial
       const big = Math.min(m ? 1.15 : 1.7, (hole * 0.86) / packH);
       packs.forEach((pk, i) => {
         const rise = ease(clamp((p - 0.22 - i * 0.025) / 0.08));
