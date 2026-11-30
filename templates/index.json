@@ -8,12 +8,12 @@
         "stage_image": "shopify://shop_images/hero-stage.jpg",
         "stage_image_empty": "shopify://shop_images/hero-stage-empty.jpg",
         "kit_in_scene": true,
-        "stage_plinth_y": 68.98,
-        "box_x": 57.76,
-        "box_w": 23.96,
-        "box_x_mobile": 57.76,
-        "box_w_mobile": 23.96,
-        "stage_plinth_y_mobile": 68.98,
+        "stage_plinth_y": 68.944,
+        "box_x": 57.764,
+        "box_w": 23.991,
+        "box_x_mobile": 57.764,
+        "box_w_mobile": 23.991,
+        "stage_plinth_y_mobile": 68.944,
         "box_image": "shopify://shop_images/kit-in-scene.webp"
       },
       "blocks": {

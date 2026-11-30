@@ -24,6 +24,7 @@
         <img class="ritual__bg ritual__bg--empty" data-bg-empty src="{{ section.settings.stage_image_empty | image_url: width: 2400 }}" alt="" width="2400" height="1350" loading="lazy">
       {%- endif -%}
     {%- endif -%}
+    <div class="ritual__wash" data-wash-full style="--wash: {{ section.settings.close_wash | default: '#f2e2da' }}"></div>
     {%- for block in section.blocks -%}
       <div class="ritual__wash" data-wash style="--wash: {{ block.settings.wash_color }}"></div>
     {%- endfor -%}
@@ -53,6 +54,13 @@
     </div>
 
     <div class="ritual__obj ritual__cast" data-cast aria-hidden="true"></div>
+    <div class="ritual__text ritual__chapter ritual__close" data-close>
+      <p class="ritual__days">{{ section.settings.close_eyebrow | escape }}</p>
+      <h2>{{ section.settings.close_heading | escape }}</h2>
+      <p>{{ section.settings.close_sub | escape }}</p>
+      <div class="ritual__ctas"><a class="a-btn" href="{{ cta_url }}">{{ section.settings.cta_label | escape }}</a></div>
+    </div>
+
     <div class="ritual__obj ritual__shadow" data-shadow aria-hidden="true"></div>
     <div class="ritual__obj ritual__wheel" data-wheel aria-hidden="true">
       <svg viewBox="0 0 600 600"><defs data-wheel-defs></defs><g data-wheel-rot></g></svg>
@@ -181,6 +189,11 @@
     { "type": "header", "content": "Why it's different" },
     { "type": "text", "id": "why_line_1", "label": "Line 1", "default": "Most supplements give your body the same thing every day." },
     { "type": "text", "id": "why_line_2", "label": "Line 2", "default": "Your body doesn't need the same thing every day." },
+    { "type": "header", "content": "Closing (after the last phase)" },
+    { "type": "color", "id": "close_wash", "label": "Wash colour", "default": "#f2e2da" },
+    { "type": "text", "id": "close_eyebrow", "label": "Small line above", "default": "Days 1–28 · The full cycle" },
+    { "type": "text", "id": "close_heading", "label": "Heading", "default": "Three phases. One ritual." },
+    { "type": "textarea", "id": "close_sub", "label": "Line", "default": "Each phase asks something different of your body. One kit answers all three, every month." },
     { "type": "header", "content": "How it works" },
     { "type": "text", "id": "how_heading", "label": "Heading", "default": "How it works" },
     { "type": "text", "id": "how_note", "label": "Note", "default": "Take your pack daily with food. One kit lasts a typical 28 to 30 day cycle." },

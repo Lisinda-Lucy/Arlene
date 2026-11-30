@@ -2,7 +2,8 @@
    Timeline (0 to 1 of the section's scroll):
    0.00–0.16 opening, held  ·  0.16–0.44 "why" line; the packs rise onto the box (0.19–0.32) and hold there
    0.41–0.48 the packs settle into the box, the box fades and the dial appears
-   0.46–1.00 one chapter per phase: its sachet in the dial's center, pills rising, copy on the right: its pack sits in the wheel's center, the wheel turns its segment to face the text */
+   0.46–0.90 one chapter per phase
+   0.90–1.00 the full cycle: all three sachets gather in the dial, every phase lit, a closing line; the dial leaves as the section scrolls away: its sachet in the dial's center, pills rising, copy on the right: its pack sits in the wheel's center, the wheel turns its segment to face the text */
 (function () {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
@@ -15,7 +16,7 @@
     const qa = (s) => [...sec.querySelectorAll(s)];
     const stage = q('[data-stage]');
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
-    const n = packs.length || 1, span = 0.54 / n;
+    const n = packs.length || 1, span = 0.44 / n;
     const kitOpen = q('[data-kit-open]'), kitClosed = q('.ritual__kit:not([data-kit-open])');
     const kitClosedImg = () => kitClosed;
     const dapple = q('[data-dapple]');
@@ -53,6 +54,7 @@
       if (bgEmpty) bgEmpty.style.objectPosition = bg.style.objectPosition;
       return { ox, dw, dh, cx: ox + dw * bx, base: dh * by, width: dw * bw };
     };
+    const close = q('[data-close]'), washFull = q('[data-wash-full]');
     const intro = q('[data-intro]'), why = q('[data-why]'), wheel = q('[data-wheel]'), rotG = q('[data-wheel-rot]');
 
     // The cycle dial: a fine gold ring with 28 day marks, like a watch's minute track.
@@ -78,6 +80,14 @@
     const segEls = [...rotG.querySelectorAll('[data-seg]')];
     const labels = segEls.map((g) => g.querySelector('textPath'));
     const buybar = document.querySelector('[data-buybar]');
+    const skip = q('[data-skip]');
+    // tapping a phase name on the dial glides the page to that phase
+    rotG.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-seg]'); if (!g) return;
+      const i = segEls.indexOf(g); if (i < 0) return;
+      const target = 0.46 + (i + 0.3) * span;
+      window.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - stage.clientHeight) * target, behavior: 'smooth' });
+    });
 
     // Pills animation: a frame sheet drawn onto a canvas, frame chosen by scroll. Loaded only once the visitor starts to scroll.
     const pills = packs.map((pk) => {
@@ -135,10 +145,23 @@
       // in the chapters the kit stays, faint, behind the colour: you can see where each sachet comes from
       const chapterIn = clamp((p - 0.43) / 0.05);
       const ghost = 0.13;
-      const boxO = 1 - chapterIn * (1 - ghost);
+      // the full cycle: after the last phase all three sachets gather in the dial, every phase lit, and a closing line
+      // quicker, softer gather: eased out, so it starts moving at once and settles gently
+      const gT = clamp((p - 0.893) / 0.03);
+      const together = 1 - (1 - gT) ** 3;
+      // once the section is done and scrolling away, the dial leaves the way it came: shrinking to 82% as it fades
+      const leave = ease(clamp((H - rect.bottom) / (H * 0.45)));
+      // the full cycle brings the kit back to full strength on desktop (its sachets are up in the dial); the copy sits above it
+      // the full cycle keeps the chapters' look: the kit at its normal size, faint behind a soft wash, copy over it
+      // the kit stays solid; a coloured veil is laid over it in the chapters, so it reads through the layer
+      const boxO = 1;
+      if (washFull) washFull.style.opacity = together * (1 - leave) * (m ? 0.86 : 0.72);
       if (bgEmpty) bgEmpty.style.opacity = chapterIn;
+      const shrink = 1;
+      if (close) { close.style.opacity = ease(clamp((gT - 0.45) / 0.55)) * (1 - leave); close.style.visibility = together > 0.01 ? 'visible' : 'hidden'; }
 
-      place(front, boxX, boxY, sc, boxO);
+      place(front, boxX, boxY, sc * shrink, boxO);
+
       syncDapple();
       // with an open-box photo, the closed kit dissolves into the open one as the "lid" moment plays
       if (kitOpen) { kitOpen.style.opacity = lidT; if (kitClosed) kitClosed.style.opacity = 1 - lidT; }
@@ -150,7 +173,7 @@
       const castH = fh * 0.42;
       cast.style.width = `${fw * 0.8}px`; cast.style.height = `${castH}px`; cast.style.marginLeft = `${fw / 2 - 10}px`;
       cast.style.transformOrigin = `${-fw / 2 + 10}px 100%`;
-      place(shadow, boxX, boxY + fh / 2, sc, boxO);
+      place(shadow, boxX, boxY + fh / 2, sc * shrink, boxO);
       // a designed scene carries its own floor shadow, so the drawn cast shadow is only for the plain stage
       place(cast, boxX, boxY + fh / 2 - castH + 6, sc, geo ? 0 : boxO * (1 - lidT * 0.3));
       place(lid, boxX, lerp(boxTop - (lidH * sc) / 2, boxTop - (m ? 160 : 200), lidT), sc, 1 - lidT);
@@ -162,13 +185,17 @@
 
       // wheel: on the left, as large as the space allows (clear of the header and of the chapter copy on the right)
       const headerH = 72;
-      const size = m ? Math.min(W * 0.92, H * 0.46) : Math.min(H - headerH - 48, W * 0.52 - 48, 720);
-      const wx = m ? 0 : -W * 0.22, wy = m ? -H * 0.2 : headerH / 2;
-      const wheelIn = ease(clamp((p - 0.42) / 0.05));
+      let size = m ? Math.min(W * 0.92, H * 0.46) : Math.min(H - headerH - 48, W * 0.52 - 48, 720);
+      let wx = m ? 0 : -W * 0.22;
+      const wy = m ? -H * 0.2 : headerH / 2;
+      // full cycle on desktop: the kit is back, so the dial slides left and eases to fit the space beside it
+
+      // the dial arrives and leaves the same way: a gentle fade while it grows from, and settles back to, 82%
+      const wheelIn = ease(clamp((p - 0.42) / 0.05)) * (1 - leave);
       const c = clamp((p - 0.46) / span - 0.5, 0, n - 1), ci = Math.floor(c);
       const turned = ci + ease(clamp((c - ci - 0.3) / 0.4));
       const facing = m ? 90 : 0; // active segment faces the copy: left or right on desktop, down on phone
-      const spin = facing - (turned * step + step / 2);
+      const spin = facing - (turned * step + step / 2) - 90 * ease(clamp((p - 0.92) / 0.08)); // a slow quarter turn for the full cycle
       rotG.style.transform = `rotate(${spin}deg)`;
       labels.forEach((tp) => {
         // measure the label's arc on screen: if it runs left to right it reads upright
@@ -181,7 +208,7 @@
       });
       const activeSeg = Math.round(turned);
       segEls.forEach((g, i) => {
-        const path = g.firstElementChild, on = i === activeSeg;
+        const path = g.firstElementChild, on = i === activeSeg || together > 0.5;
         path.style.strokeWidth = on ? 7 : 2.5;
         path.style.opacity = on ? 1 : 0.45;
         g.classList.toggle('is-on', on);
@@ -204,8 +231,11 @@
         const sink = 0; // the sachets stay standing on the box throughout
         const rise = ease(clamp((p - 0.19 - i * 0.03) / 0.07)) * (1 - sink);
         const start = 0.46 + i * span, t = clamp((p - start) / span);
-        const active = p >= start && p < start + span;
-        const k = active ? ease(clamp(t / 0.14)) * (1 - ease(clamp((t - 0.9) / 0.1))) : 0;
+        const last = i === n - 1;
+        // the last sachet stays in the dial; the other two come to meet it
+        const active = p >= start && (p < start + span || (last && together > 0));
+        // the last sachet doesn't fly back: it leaves with the dial, so the ending is one movement
+        const k = active ? ease(clamp(t / 0.14)) * (last ? 1 : 1 - ease(clamp((t - 0.88) / 0.12))) : 0;
         const pl = pills[i];
         if (pl && p > 0.02) pl.load();
         // a pack with a pills animation plays it instead of turning over; it sits a little lower so the pills rise into the dial
@@ -216,16 +246,28 @@
         const drop = pl ? ((packH * fit * (1 / (1 - pl.top) - 1)) / 2) * (m ? 0.4 : 0.75) : 0;
         // the pills fall slowly across most of the chapter, then rest so the copy can be read
         if (pl) pl.draw(active ? Math.round(clamp((t - 0.16) / 0.56) * (pl.frames - 1)) : 0);
+        // its pills dissolve as the three gather, rather than snapping away
+        if (pl && last && together > 0 && pl.cv.style.opacity !== '0') { pl.cv.style.opacity = 1 - together; if (pl.img) pl.img.style.opacity = together; }
         // the sachets waiting on the box fade back with it; the one in the dial is full strength
-        const show = active ? 1 : boxO;
+        const show = lerp(active ? 1 : boxO, 1 - leave, together);
         const tx = wx, ty = wy + drop, ts = fit;
-        place(pk, lerp(boxX + (i - (n - 1) / 2) * gap, tx, k), lerp(lerp(boxTop + visH / 2 + 8, top, rise), ty, k), lerp(restS, ts, k), show, flip);
+        let x = lerp(boxX + (i - (n - 1) / 2) * gap, tx, k), y = lerp(lerp(boxTop + visH / 2 + 8, top, rise), ty, k), s = lerp(restS, ts, k);
+        if (together > 0) {
+          // all three side by side in the dial's centre
+          const gs = Math.min(fit, (hole * 0.86) / (n * 1.08 * packW)) * lerp(0.82, 1, 1 - leave);
+          x = lerp(x, wx + (i - (n - 1) / 2) * packW * gs * 1.08, together);
+          y = lerp(y, wy, together); s = lerp(s, gs, together);
+        }
+        place(pk, x, y, s, show, flip);
         // rising, a pack comes out from inside the box (behind it); once up, it stands in front of the lid
-        pk.style.zIndex = active ? 6 : rise > 0.97 ? 5 : 2;
-        if (chapters[i]) chapters[i].style.opacity = active ? clamp((t - 0.06) / 0.08) * (1 - clamp((t - 0.9) / 0.08)) : 0;
-        if (washes[i]) washes[i].style.opacity = (active ? Math.min(clamp(t / 0.15), 1 - clamp((t - 0.9) / 0.1)) : 0) * (bg ? 0.7 : 1);
+        pk.style.zIndex = active || together > 0 ? 8 : rise > 0.97 ? 5 : 2;
+        if (chapters[i]) chapters[i].style.opacity = active ? clamp((t - 0.06) / 0.08) * (last ? 1 - clamp(gT / 0.4) : 1 - clamp((t - 0.84) / 0.08)) : 0;
+        // veils cross-fade from one phase to the next, so the kit is never left bare between chapters
+        const cc = (p - 0.46) / span;
+        if (washes[i]) washes[i].style.opacity = clamp((cc - i) / 0.15) * (last ? 1 - together : clamp((i + 1.15 - cc) / 0.15)) * (bg ? (m ? 0.86 : 0.72) : 1);
       });
       buybar?.classList.toggle('is-on', rect.top < -H * 0.5);
+      if (skip) { const on = p > 0.44 && p < 0.88; skip.style.opacity = on ? 1 : 0; skip.style.visibility = on ? 'visible' : 'hidden'; }
     }
 
     let ticking = false;
