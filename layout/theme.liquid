@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {%- comment -%} A refresh always starts at the top of the page (unless a link points to a section), and scroll-driven sections wait until they are set up before showing {%- endcomment -%}
+    <script>document.documentElement.classList.add('js');if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)scrollTo(0,0);</script>
     {%- comment -%} In review: keep every page out of search so the new site never competes with the live one. Switch off in Theme settings at launch. {%- endcomment -%}
     {%- if settings.hide_from_search -%}<meta name="robots" content="noindex, nofollow">{%- endif %}
     <title>{{ page_title }}</title>

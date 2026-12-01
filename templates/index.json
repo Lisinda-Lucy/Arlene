@@ -30,7 +30,7 @@
             "ingredients": "Vitamin E (x2)\nCholine & Inositol\nCopper 2.5mg\nCalcium Magnesium",
             "step": "Start the red pack when your period begins.",
             "color": "#690713",
-            "wash_color": "#f1d0d0",
+            "wash_color": "#e0aeae",
             "built_in": "release"
           }
         },
@@ -50,7 +50,7 @@
             "ingredients": "Vitamin A\nVitamin D\nVitamin E\nCholine & Inositol\nQuercetin\nCalcium Magnesium\nProbiotic with Welmune\nDigestive Enzymes",
             "step": "Switch to pink when bleeding ends.",
             "color": "#fcd3d6",
-            "wash_color": "#e9c4c9",
+            "wash_color": "#f3dadd",
             "built_in": "love"
           }
         },
@@ -108,12 +108,44 @@
             "title": "Be guided",
             "text": "Meditations made for each phase, from morning activation to evening release."
           }
+        },
+        "feature-1": {
+          "type": "feature",
+          "settings": {
+            "title": "Cycle tracking",
+            "text": "Know where you are, every day of your cycle."
+          }
+        },
+        "feature-2": {
+          "type": "feature",
+          "settings": {
+            "title": "Ritual reminders",
+            "text": "A gentle reminder for each day's packs."
+          }
+        },
+        "feature-3": {
+          "type": "feature",
+          "settings": {
+            "title": "Human + digital guidance",
+            "text": "Expert insight, whenever you need it."
+          }
+        },
+        "feature-4": {
+          "type": "feature",
+          "settings": {
+            "title": "Personalized insights",
+            "text": "Learn the language of your own rhythm."
+          }
         }
       },
       "block_order": [
         "screen-1",
         "screen-2",
-        "screen-3"
+        "screen-3",
+        "feature-1",
+        "feature-2",
+        "feature-3",
+        "feature-4"
       ],
       "settings": {}
     }

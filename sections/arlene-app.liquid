@@ -1,6 +1,7 @@
 {%- comment -%}
   The app: Arlene For Women. Ivory silk with cherry blossoms; the phone lies on the silk as its own layer, with its shadow falling into the folds.
   The steps (Know your phase, Reflect, Be guided) light up slowly in turn while on screen, or with a tap.
+  Beside the phone, the app's features in small capitals and a signature line in the script font.
 {%- endcomment -%}
 {{ 'section-arlene-app.css' | asset_url | stylesheet_tag }}
 {{ 'arlene-reveal.js' | asset_url | script_tag }}
@@ -27,6 +28,7 @@
       <div class="app__intro">
         <p class="app__label" data-reveal>{{ section.settings.label | escape }}</p>
         <h2 id="app-{{ section.id }}" data-reveal>{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="app__sub" data-reveal>{{ section.settings.subheading | escape }}</p>{%- endif -%}
         <p class="app__body" data-reveal>{{ section.settings.body | escape }}</p>
       </div>
       <div class="app__phone">
@@ -42,13 +44,23 @@
       <div class="app__steps">
         <ol>
         {%- for block in section.blocks -%}
+          {%- if block.type != 'screen' -%}{%- continue -%}{%- endif -%}
           <li><button type="button" class="app__step{% if forloop.first %} is-on{% endif %}" data-step>
             <span class="app__step-title">{{ block.settings.title | escape }}</span>
             <span class="app__step-text">{{ block.settings.text | escape }}</span>
           </button></li>
         {%- endfor -%}
         </ol>
-        <p class="app__caption" aria-hidden="true">{{ section.blocks.first.settings.text | escape }}</p>
+        {%- assign first_step = section.blocks | where: 'type', 'screen' | first -%}
+        <p class="app__caption" aria-hidden="true">{{ first_step.settings.text | escape }}</p>
+      </div>
+      <div class="app__feat">
+        <ul class="app__features">
+          {%- for block in section.blocks -%}
+            {%- if block.type != 'feature' -%}{%- continue -%}{%- endif -%}
+            <li data-reveal {{ block.shopify_attributes }}><span class="app__feature-title">{{ block.settings.title | escape }}</span>{{ block.settings.text | escape }}</li>
+          {%- endfor -%}
+        </ul>
       </div>
       <div class="app__close">
         <p class="app__avail">{{ section.settings.availability | escape }}</p>
@@ -57,6 +69,9 @@
           <p class="app__cta"><a class="a-btn app__btn" href="{{ section.settings.cta_link | default: '#' }}">{{ section.settings.cta_label | escape }}</a></p>
         {%- endif -%}
       </div>
+      {%- if section.settings.signature != blank -%}
+        <p class="app__sign" data-reveal="write"><span>{{ section.settings.signature | escape | replace: '. ', '.</span><span>' }}</span></p>
+      {%- endif -%}
     </div>
 </section>
 
@@ -68,11 +83,13 @@
     { "type": "image_picker", "id": "bg_mobile", "label": "Background (phones)", "info": "1290 x 1600. Leave empty to use the desktop image, framed on the blossoms." },
     { "type": "image_picker", "id": "phone", "label": "Phone image", "info": "The phone on a transparent background, already angled. Leave empty to use the built-in phone." },
     { "type": "text", "id": "phone_alt", "label": "Phone image description", "default": "The Arlene app open on a gold phone, showing day 14 of the cycle" },
-    { "type": "text", "id": "label", "label": "Small line above", "default": "Arlene For Women" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "For the woman becoming more herself." },
-    { "type": "textarea", "id": "body", "label": "Text", "default": "Know your phase, reflect, and be guided through every day of your cycle." },
+    { "type": "text", "id": "label", "label": "Small line above", "default": "The App" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Guidance for every phase." },
+    { "type": "text", "id": "subheading", "label": "Line under the heading", "default": "Your rhythm. Your journey. Your way." },
+    { "type": "textarea", "id": "body", "label": "Text", "default": "Your Arlene experience extends beyond the supplements. Your next purchase includes a complimentary 90-day trial of the Arlene For Women app, designed to keep you connected to your cycle and your daily routine." },
+    { "type": "text", "id": "signature", "label": "Signature line (script)", "info": "The script font is trimmed to the letters of the signature lines to keep the page fast. New letters show in the heading font until the font file is updated.", "default": "More supported. More connected to you." },
     { "type": "text", "id": "availability", "label": "Availability line", "default": "Opening first to Arlene women." },
-    { "type": "text", "id": "note", "label": "Line below", "default": "Ninety days complimentary with your kit, on iPhone and Android." },
+    { "type": "text", "id": "note", "label": "Line below", "default": "On iPhone and Android." },
     { "type": "text", "id": "cta_label", "label": "Button label", "info": "Optional, for example Request early access or a store link once the app is live." },
     { "type": "url", "id": "cta_link", "label": "Button link" }
   ],
@@ -85,6 +102,15 @@
         { "type": "text", "id": "title", "label": "Title" },
         { "type": "textarea", "id": "text", "label": "Text" }
       ]
+    },
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title (small capitals)" },
+        { "type": "text", "id": "text", "label": "Line" }
+      ]
     }
   ],
   "presets": [{
@@ -92,7 +118,11 @@
     "blocks": [
       { "type": "screen", "settings": { "title": "Know your phase", "text": "Each morning, see where you are in your cycle and what your body is asking for." } },
       { "type": "screen", "settings": { "title": "Reflect", "text": "A few quiet minutes to notice how you are arriving, and what is changing." } },
-      { "type": "screen", "settings": { "title": "Be guided", "text": "Meditations made for each phase, from morning activation to evening release." } }
+      { "type": "screen", "settings": { "title": "Be guided", "text": "Meditations made for each phase, from morning activation to evening release." } },
+      { "type": "feature", "settings": { "title": "Cycle tracking", "text": "Know where you are, every day of your cycle." } },
+      { "type": "feature", "settings": { "title": "Ritual reminders", "text": "A gentle reminder for each day's packs." } },
+      { "type": "feature", "settings": { "title": "Human + digital guidance", "text": "Expert insight, whenever you need it." } },
+      { "type": "feature", "settings": { "title": "Personalized insights", "text": "Learn the language of your own rhythm." } }
     ]
   }]
 }

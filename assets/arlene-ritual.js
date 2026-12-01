@@ -1,6 +1,6 @@
 /* Arlene ritual: the scroll story. No dependencies.
-   Story timeline (0 to 1; phones reach it on a quicker clock for the opening, see PHONE_PACE):
-   0.00–0.16 the opening holds  ·  0.16–0.44 the "why" line, the sachets rise onto the kit (0.19–0.32) and stand there
+   Story timeline (0 to 1; the scroll reaches it through a pace table, one for desktop and one for phones):
+   0.00–0.07 the opening holds  ·  0.07–0.11 it hands over  ·  0.10 the "why" line arrives as the sachets rise onto the kit (0.10–0.20)
    0.42 the dial arrives  ·  0.46–0.90 one chapter per phase: its sachet in the dial, pills rising, copy beside it
    0.89–1.00 the full cycle: all three sachets gather in the dial, every phase lit, the closing line */
 (function () {
@@ -10,7 +10,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function init(sec) {
-    if (reduce) { sec.classList.add('is-static'); document.querySelector('[data-buybar]')?.classList.add('is-on'); return; }
+    if (reduce) { sec.classList.add('is-static', 'is-live'); document.querySelector('[data-buybar]')?.classList.add('is-on'); return; }
     const q = (s) => sec.querySelector(s);
     const qa = (s) => [...sec.querySelectorAll(s)];
     const stage = q('[data-stage]');
@@ -70,22 +70,31 @@
     const labels = segEls.map((g) => g.querySelector('textPath'));
     const buybar = document.querySelector('[data-buybar]');
     const siteHeader = document.querySelector('[data-header]');
-    // measured once (and again on resize / when fonts land), never during scrolling, so phones stay smooth
-    let chapBottom = 92, chapH = 0, headerBottom = 72;
+    let kw = 0, kh = 0, lastKw = -1, lastSpin = null, lastLit = null;
+    // Layout is measured once (and again on resize / when fonts land), never while scrolling, so the animation stays smooth.
+    // The copy never moves (only its opacity changes), so its positions can be kept.
+    let chapBottom = 92, chapH = 0, headerBottom = 72, capTop = 0, introBottom0 = 0, whyBottom0 = 0, packH0 = 0, packW0 = 0;
     const readChapBottom = () => {
       const c = chapters[0]; if (c) chapBottom = parseFloat(getComputedStyle(c).bottom) || 92;
       chapH = Math.max(0, ...chapters.map((el) => el.offsetHeight), close ? close.offsetHeight : 0);
       headerBottom = siteHeader ? siteHeader.getBoundingClientRect().bottom : 72;
+      const st = stage.getBoundingClientRect().top;
+      capTop = caption.getBoundingClientRect().top - st;
+      introBottom0 = intro.getBoundingClientRect().bottom - st;
+      whyBottom0 = why.getBoundingClientRect().bottom - st;
+      packH0 = packs[0] ? packs[0].offsetHeight : 0; packW0 = packs[0] ? packs[0].offsetWidth : 0;
+      lastSpin = null; lastLit = null; lastKw = -1;
     };
     readChapBottom(); addEventListener('resize', readChapBottom); addEventListener('load', readChapBottom);
     if (document.fonts) document.fonts.ready.then(readChapBottom);
     const skip = q('[data-skip]');
-    // Phones run the opening on a quicker clock than desktop: [scroll position, story position] pairs.
-    // The opening and the sachets on the box pass quickly; from the dial on, the pace matches desktop.
-    const PHONE_PACE = [[0, 0], [0.105, 0.16], [0.179, 0.33], [0.30, 0.44], [1, 1]];
-    const pace = (v, from, to) => {
-      for (let k = 1; k < PHONE_PACE.length; k++) {
-        const a = PHONE_PACE[k - 1], b = PHONE_PACE[k];
+    // Pace tables: [scroll position, story position] pairs. They set how much scrolling each part of the story takes:
+    // a short opening, the "why" line and the sachets together, a brief hold, then the dial and the chapters.
+    const DESKTOP_PACE = [[0, 0], [0.069, 0.07], [0.206, 0.2], [0.319, 0.42], [0.366, 0.46], [1, 1]];
+    const PHONE_PACE = [[0, 0], [0.06, 0.07], [0.19, 0.2], [0.276, 0.42], [1, 1]];
+    const pace = (table, v, from, to) => {
+      for (let k = 1; k < table.length; k++) {
+        const a = table[k - 1], b = table[k];
         if (v <= b[from]) return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
       }
       return v;
@@ -94,7 +103,7 @@
     rotG.addEventListener('click', (e) => {
       const g = e.target.closest('[data-seg]'); if (!g) return;
       const i = segEls.indexOf(g); if (i < 0) return;
-      const story = 0.46 + (i + 0.3) * span, target = isPhone() ? pace(story, 1, 0) : story;
+      const story = 0.46 + (i + 0.3) * span, target = pace(isPhone() ? PHONE_PACE : DESKTOP_PACE, story, 1, 0);
       window.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - stage.clientHeight) * target, behavior: 'smooth' });
     });
 
@@ -129,7 +138,7 @@
       const W = stage.clientWidth, H = stage.clientHeight, m = isPhone(); // phones, and tablets held upright
       const rect = sec.getBoundingClientRect();
       const raw = clamp(-rect.top / (sec.offsetHeight - H));
-      const p = m ? pace(raw, 0, 1) : raw;
+      const p = pace(m ? PHONE_PACE : DESKTOP_PACE, raw, 0, 1);
       geo = stageGeometry(W, H, m);
       // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
       // a kit baked into the scene must match it exactly, except on phones, where the empty scene is shown and the kit is sized on its own
@@ -137,24 +146,22 @@
       if (geo) {
         const ratio = kit && kit.naturalWidth ? kit.naturalHeight / kit.naturalWidth : 820 / 1400;
         // a kit cut from the scene must match the scene exactly; a separate photo is kept to a sensible size
-        const w = sceneKit ? geo.width : Math.min(geo.width, W * (m ? 0.6 : 0.84)), h = w * ratio;
-        front.style.width = `${w}px`; front.style.height = `${h}px`;
-        front.style.marginLeft = `${-w / 2}px`; front.style.marginTop = `${-h / 2}px`;
+        kw = sceneKit ? geo.width : Math.min(geo.width, W * (m ? 0.6 : 0.84)); kh = kw * ratio;
+        if (kw !== lastKw) { lastKw = kw; front.style.width = `${kw}px`; front.style.height = `${kh}px`; front.style.marginLeft = `${-kw / 2}px`; front.style.marginTop = `${-kh / 2}px`; }
       }
-      const fh = front.offsetHeight || (m ? 182 : 244), packH = (packs[0] && packs[0].offsetHeight) || (m ? 260 : 348), packBase = 0.5; // packs are laid out at 2x and shown at half size, so they stay sharp when enlarged
+      const fh = kh || (m ? 182 : 244), packH = packH0 || (m ? 260 : 348), packBase = 0.5; // packs are laid out at 2x and shown at half size, so they stay sharp when enlarged
       const boxX = geo ? geo.cx - W / 2 : 0;
       let boxY = geo ? geo.base - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
       // never let the box sit on the caption at the foot of the screen
-      const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
       if (!sceneKit) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
-      let introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+      let introBottom = introBottom0;
       // phones: the "why" line also sits above the box, with the sachets standing on the lid under it
-      if (m && !sceneKit) introBottom = Math.max(introBottom, why.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + Math.min(70, H * 0.1));
+      if (m && !sceneKit) introBottom = Math.max(introBottom, whyBottom0 + Math.min(70, H * 0.1));
       // short phone screens: as the "why" line arrives the box glides down into the free stone below it, rather than sitting on the copy
       if (m && !sceneKit) {
         const need = introBottom + 14 - (H / 2 + boxY - fh / 2);
-        if (need > 0) boxY += Math.min(need, Math.max(0, H / 2 - fh / 2 - 24 - boxY)) * ease(clamp((p - 0.12) / 0.06));
+        if (need > 0) boxY += Math.min(need, Math.max(0, H / 2 - fh / 2 - 24 - boxY)) * ease(clamp((p - 0.07) / 0.05));
       }
       const room = H / 2 + boxY + fh / 2 - 14 - introBottom;
       const sc = sceneKit ? 1 : clamp(room / fh, m ? 0.4 : 0.6, 1);
@@ -174,14 +181,14 @@
       // the kit stays solid throughout; the phase colour is laid over it as a veil
       place(front, boxX, boxY, sc, 1);
       // a tight contact shadow where the kit meets the stone
-      const fw = front.offsetWidth || 390;
+      const fw = kw || 390;
       shadow.style.width = `${fw * 0.98}px`; shadow.style.marginLeft = `${-fw * 0.49 + fw * 0.02}px`;
       place(shadow, boxX, boxY + fh / 2, sc, 1);
       // the opening holds for a good while before it lets go
-      intro.style.opacity = 1 - clamp((p - 0.11) / 0.05);
-      intro.style.visibility = p > 0.165 ? 'hidden' : 'visible';
-      caption.style.opacity = 1 - clamp((p - 0.09) / 0.05);
-      why.style.opacity = clamp((p - 0.16) / 0.03) * (1 - clamp((p - 0.41) / 0.03));
+      intro.style.opacity = 1 - clamp((p - 0.07) / 0.04);
+      intro.style.visibility = p > 0.115 ? 'hidden' : 'visible';
+      caption.style.opacity = 1 - clamp((p - 0.06) / 0.04);
+      why.style.opacity = clamp((p - 0.095) / 0.03) * (1 - clamp((p - 0.41) / 0.03));
 
       // wheel: on the left, as large as the space allows (clear of the header and of the chapter copy on the right)
       const headerH = 72;
@@ -204,6 +211,9 @@
       const turned = ci + ease(clamp((c - ci - 0.3) / 0.4));
       const facing = m ? 90 : 0; // the active phase faces the copy: right on desktop, down on phones
       const spin = facing - (turned * step + step / 2) - 90 * ease(clamp((p - 0.92) / 0.08)); // a slow quarter turn for the full cycle
+      // the dial only needs work while it is on screen and turning
+      if (wheelIn > 0 && spin !== lastSpin) {
+      lastSpin = spin;
       rotG.style.transform = `rotate(${spin}deg)`;
       labels.forEach((tp) => {
         // measure the label's arc on screen: if it runs left to right it reads upright
@@ -214,20 +224,24 @@
         const want = `#${tp.dataset.label}-${dx >= 0 ? 'top' : 'bot'}`;
         if (tp.getAttribute('href') !== want) tp.setAttribute('href', want);
       });
-      const activeSeg = Math.round(turned);
-      segEls.forEach((g, i) => {
-        const path = g.firstElementChild, on = i === activeSeg || together > 0.5;
-        path.style.strokeWidth = on ? 7 : 2.5;
-        path.style.opacity = on ? 1 : 0.45;
-        g.classList.toggle('is-on', on);
-      });
+      }
+      const lit = together > 0.5 ? -1 : Math.round(turned);
+      if (lit !== lastLit) {
+        lastLit = lit;
+        segEls.forEach((g, i) => {
+          const path = g.firstElementChild, on = lit < 0 || i === lit;
+          path.style.strokeWidth = on ? 7 : 2.5;
+          path.style.opacity = on ? 1 : 0.45;
+          g.classList.toggle('is-on', on);
+        });
+      }
       place(wheel, wx, wy, (size / 600) * lerp(0.82, 1, wheelIn), wheelIn);
 
       // sachets: at rest they stand side by side on the kit, sized to fit across it and below the copy above;
       // then each takes the dial's centre in turn
-      const packW = (packs[0] && packs[0].offsetWidth) || (m ? 224 : 300);
-      const whyBottom = why.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - H / 2;
-      const fwNow = (front.offsetWidth || 390) * sc;
+      const packW = packW0 || (m ? 224 : 300);
+      const whyBottom = whyBottom0 - H / 2;
+      const fwNow = (kw || 390) * sc;
       // on phones the copy sits above the box, so the packs are kept below it; on desktop the copy is beside it
       const restS = Math.min((fwNow * 0.3) / packW, m ? Math.max(0.12, (boxTop - whyBottom - 20) / (packH * 0.94)) : 1);
       const visH = packH * restS, gap = fwNow * 0.315;
@@ -235,7 +249,7 @@
       const hole = (size * 2 * 215) / 600; // open space inside the dial
       const big = Math.min((m ? 1.3 : 2) * packBase, (hole * 0.8) / packH);
       packs.forEach((pk, i) => {
-        const rise = ease(clamp((p - 0.19 - i * 0.03) / 0.07));
+        const rise = ease(clamp((p - 0.10 - i * 0.02) / 0.06));
         const start = 0.46 + i * span, t = clamp((p - start) / span);
         const last = i === n - 1;
         // the last sachet stays in the dial; the other two come to meet it
@@ -279,6 +293,8 @@
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
     new ResizeObserver(frame).observe(stage);
     frame();
+    // shown only once everything is in place, so nothing appears piled up while the page loads
+    requestAnimationFrame(() => sec.classList.add('is-live'));
   }
 
   const boot = () => document.querySelectorAll('[data-ritual]').forEach(init);

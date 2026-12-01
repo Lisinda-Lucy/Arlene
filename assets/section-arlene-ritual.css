@@ -27,7 +27,7 @@
 .ritual__why{left:0;right:0;top:max(16%,120px);text-align:center;padding:0 16px}
 /* desktop, kit in the scene: the copy moves to a left column, beside the box */
 @media(min-width:701px) and (orientation:landscape),(min-width:1101px){.ritual__bg~.ritual__why::before{inset:-60px -60px -60px -8vw;background:radial-gradient(closest-side,rgba(251,247,241,.8),rgba(251,247,241,.5) 60%,rgba(251,247,241,0))}.ritual__bg~.ritual__why{left:max(var(--gutter),env(safe-area-inset-left,0px));right:auto;width:min(40%,540px);top:max(19%,150px);transform:none;text-align:left;padding:0}.ritual__bg~.ritual__why h2,.ritual__bg~.ritual__why p{margin-left:0}}
-.ritual__why h2{max-width:24ch;margin:0 auto;font-size:clamp(32px,4vw,54px)}
+.ritual__why h2{max-width:24ch;margin:0 auto;font-size:var(--h2)}
 .ritual__why p{margin-left:auto;margin-right:auto}
 
 .ritual__obj{position:absolute;left:50%;top:50%;will-change:transform,opacity}
@@ -83,6 +83,10 @@
 }
 
 .ritual__close{visibility:hidden}
+/* while the script sets the scene up, only the background shows; the rest appears once it is in place (html.js is set in the page head) */
+.js .ritual:not(.is-live) .ritual__stage>:not(.ritual__bg){opacity:0!important;transition:none!important}
+/* the closing panel and its button sit above the hidden phase panels and above the fade into the next section */
+.ritual__chapter{pointer-events:none}.ritual__close{z-index:11;pointer-events:auto}
 
 .ritual__bg~.ritual__close .ritual__days{color:var(--gold-ink);font-weight:400;font-size:14px}
 .ritual__wheel [data-seg]{cursor:pointer}

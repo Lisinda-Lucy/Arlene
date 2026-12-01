@@ -13,8 +13,13 @@
   }, { rootMargin: '0px 0px -12% 0px' });
 
   let images = [];
+  // signatures wait until they are well up the screen, so the reader sees them being written
+  const late = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); late.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -30% 0px' });
+
   const scan = () => {
-    document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => seen.observe(el));
+    document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => (el.dataset.reveal === 'write' ? late : seen).observe(el));
     images = still ? [] : [...document.querySelectorAll('[data-parallax]')];
   };
 
