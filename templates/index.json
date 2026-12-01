@@ -207,6 +207,62 @@
         "image": "shopify://shop_images/closing_image_3.png",
         "line": "Choose your one- or three-month Arlene Cycle Support experience and begin exploring a more intentional relationship with your cycle."
       }
+    },
+    "testimonials": {
+      "type": "arlene-testimonials",
+      "settings": {},
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "quote": "Arlene feels like ancient wisdom meets the modern woman and is for the ages.",
+            "name": "Gabbi"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "quote": "I no longer look at my period as a burden, but as a time to rest and be reflective of what it means to be a woman.",
+            "name": "Ashley W."
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "quote": "As an Ayurvedic practitioner and health coach, I had the food and exercise down but this was my missing piece!",
+            "name": "Elaine M."
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "quote": "Once I started taking Arlene supplements it gave me the support I didn’t know I needed.",
+            "name": "Madison D."
+          }
+        },
+        "r5": {
+          "type": "review",
+          "settings": {
+            "quote": "I am so grateful I found a holistic approach to balancing my menstrual cycle.",
+            "name": "Meg S."
+          }
+        },
+        "r6": {
+          "type": "review",
+          "settings": {
+            "quote": "I feel well equipped to handle anything at anytime of the month!",
+            "name": "Brooklyn"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
     }
   },
   "order": [
@@ -214,6 +270,7 @@
     "initiation",
     "app",
     "who",
+    "testimonials",
     "chapter"
   ]
 }

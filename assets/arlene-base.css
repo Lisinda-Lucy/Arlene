@@ -104,3 +104,21 @@ p{margin:.8em 0 0;max-width:52ch}
 .a-password{min-height:100vh;display:grid;place-items:center;text-align:center;padding-top:0}.a-password img{margin:0 auto;width:220px}.a-password form{justify-content:center}
 /* the footer opens on a clean edge with a fine gold hairline */
 .a-footer{border-top:1px solid rgba(179,140,82,.55)}
+
+/* header: logo, centred menu, then account and bag icons; a gold hairline once scrolled */
+.a-header{transition:background .4s,border-color .4s}
+.a-header.is-scrolled{background:rgba(251,247,241,.9);border-bottom-color:rgba(179,140,82,.45)}
+.a-nav{flex:1;justify-content:center}
+.a-header__icons{display:flex;align-items:center;gap:6px}
+.a-icon{position:relative;display:grid;place-items:center;width:40px;height:40px;color:var(--ink);text-decoration:none}
+.a-icon:hover{color:var(--brand)}
+.a-icon.is-in::after{content:"";position:absolute;top:9px;right:9px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.a-icon__count{position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--brand);color:#fff;font:400 10px/16px var(--font-label);text-align:center}
+@media(max-width:900px){.a-header__icons{gap:0}.a-menu{margin-left:4px}}
+
+/* footer: legal line and disclaimer under the columns */
+.a-footer__base{max-width:1240px;margin:36px auto 0;border-top:1px solid #6a2a39;padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;font-size:13px;color:#c9b3a6}
+.a-footer__base .a-footer__disclaimer{margin:0;border:0;padding:0;max-width:80ch}
+.a-footer__legal{margin:0;display:flex;gap:20px;align-items:center}
+.a-footer__legal a{display:inline;padding:0;color:#c9b3a6}
+.a-footer__legal a:hover,.a-footer a:hover{color:#fff}

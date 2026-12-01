@@ -1,14 +1,17 @@
 <footer class="a-footer a-band">
   <div class="a-footer__grid">
-    <div>
+    <div class="a-footer__brand">
       <a class="a-logo" href="/" aria-label="Arlene home"><img src="{{ 'arlene-logo-ivory.png' | asset_url }}" alt="Arlene" width="180" height="41" loading="lazy"></a>
       <p>{{ section.settings.tagline | escape }}</p>
     </div>
-    <div><h4>Shop</h4><a href="#shop">Get the Kit</a><a href="/products/arlene-cycle-support">The Arlene Kit</a></div>
-    <div><h4>Discover</h4><a href="/pages/our-story">Our Story</a><a href="#how-it-works">How It Works</a><a href="/blogs/daily-insights">Daily Insights</a></div>
-    <div><h4>Help</h4><a href="/pages/faqs">FAQs</a><a href="/pages/contact-us">Contact</a><a href="/pages/delivery-returns">Shipping &amp; Returns</a><a href="/pages/privacy-policy">Privacy</a></div>
+    <div><h4>Shop</h4><a href="/collections/all">Shop</a><a href="/products/arlene-cycle-support">The Arlene Kit</a><a href="{{ routes.cart_url }}">Bag</a></div>
+    <div><h4>Discover</h4><a href="/pages/start-here">Start Here</a><a href="/pages/our-story">Our Story</a><a href="/blogs/daily-insights">Insights</a><a href="/pages/freebies">Freebies</a></div>
+    <div><h4>Help</h4><a href="/pages/faqs">FAQs</a><a href="/pages/contact-us">Contact</a><a href="/pages/delivery-returns">Shipping &amp; Returns</a><a href="{{ routes.account_url }}">Account</a></div>
   </div>
-  <p class="a-footer__disclaimer">{{ section.settings.disclaimer | escape }} © {{ 'now' | date: '%Y' }} Arlene®</p>
+  <div class="a-footer__base">
+    <p class="a-footer__disclaimer">{{ section.settings.disclaimer | escape }}</p>
+    <p class="a-footer__legal"><span>© {{ 'now' | date: '%Y' }} Arlene®</span><a href="/policies/privacy-policy">Privacy</a><a href="/policies/terms-of-service">Terms</a></p>
+  </div>
 </footer>
 
 {% schema %}

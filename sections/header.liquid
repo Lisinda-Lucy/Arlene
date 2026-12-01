@@ -12,23 +12,35 @@
         <a href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
       {%- endfor -%}
     </nav>
-    <a class="a-header__bag" href="/cart">Bag</a>
-    {%- comment -%} Phones and tablets: a menu button where the bag link sits; the bag moves into the menu. A <details> element, so it opens without script too. {%- endcomment -%}
-    <details class="a-menu" data-menu>
-      <summary class="a-burger" aria-label="Menu"><span></span><span></span><span></span></summary>
-      <nav class="a-menu__panel" aria-label="Menu">
-        {%- for block in section.blocks -%}
-          <a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>
-        {%- endfor -%}
-        <a href="/cart">Bag</a>
-      </nav>
-    </details>
+    {%- comment -%} Right side: account, then bag with a small count. Thin-line icons in the oxblood ink; both stay visible on phones. {%- endcomment -%}
+    <div class="a-header__icons">
+      <a class="a-icon{% if customer %} is-in{% endif %}" href="{{ routes.account_url }}" aria-label="{% if customer %}Your account{% else %}Sign in or view your account{% endif %}"{% if customer %} title="Hi, {{ customer.first_name | escape }}"{% endif %}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2c.9-3.7 3.9-6 7.4-6s6.5 2.3 7.4 6"/></svg>
+      </a>
+      <a class="a-icon a-icon--bag" href="{{ routes.cart_url }}" aria-label="Bag, {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M5.2 8.4h13.6l-1 11.8H6.2z"/><path d="M8.8 10.6V7.2a3.2 3.2 0 0 1 6.4 0v3.4"/></svg>
+        {%- if cart.item_count > 0 -%}<span class="a-icon__count">{{ cart.item_count }}</span>{%- endif -%}
+      </a>
+      {%- comment -%} Phones and tablets: a menu button beside the icons. A <details> element, so it opens without script too. {%- endcomment -%}
+      <details class="a-menu" data-menu>
+        <summary class="a-burger" aria-label="Menu"><span></span><span></span><span></span></summary>
+        <nav class="a-menu__panel" aria-label="Menu">
+          {%- for block in section.blocks -%}
+            <a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>
+          {%- endfor -%}
+          <a href="{{ routes.account_url }}">{% if customer %}Your account{% else %}Sign in{% endif %}</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 <script>
   (function(){
+    var h=document.querySelector('[data-header]');
+    // a fine gold hairline appears once the page has scrolled
+    var s=function(){h.classList.toggle('is-scrolled',scrollY>8)};s();addEventListener('scroll',s,{passive:true});
     // close the menu when a link is chosen, on Escape, or on a tap outside it
-    var m=document.querySelector('[data-header] [data-menu]');
+    var m=h.querySelector('[data-menu]');
     if(!m) return;
     m.addEventListener('click',function(e){if(e.target.closest('.a-menu__panel a'))m.open=false});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}});
@@ -54,10 +66,11 @@
   ],
   "default": {
     "blocks": [
-      { "type": "link", "settings": { "label": "Shop", "link": "#shop" } },
-      { "type": "link", "settings": { "label": "How It Works", "link": "#how-it-works" } },
-      { "type": "link", "settings": { "label": "The App", "link": "#app" } },
-      { "type": "link", "settings": { "label": "Our Story", "link": "/pages/our-story" } }
+      { "type": "link", "settings": { "label": "Shop", "link": "/collections/all" } },
+      { "type": "link", "settings": { "label": "Freebies", "link": "/pages/freebies" } },
+      { "type": "link", "settings": { "label": "Start Here", "link": "/pages/start-here" } },
+      { "type": "link", "settings": { "label": "Our Story", "link": "/pages/our-story" } },
+      { "type": "link", "settings": { "label": "Insights", "link": "/blogs/daily-insights" } }
     ]
   }
 }
