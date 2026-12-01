@@ -1,6 +1,6 @@
 {%- comment -%}
   The Ritual: the homepage's first act.
-  A pinned scroll story: the box opens, the phase packs rise, each pack takes the stage.
+  A pinned scroll story: the sachets rise onto the kit, then each takes the dial in turn, then all three together.
   All copy is real HTML in the page (crawlable, readable by AI search); the script only animates it.
   Without the script, or with reduced motion, it reads as a clean static page.
 {%- endcomment -%}
@@ -25,25 +25,21 @@
   endif
   if section.settings.box_image != blank
     assign kit_src = section.settings.box_image | image_url: width: 1400
-  elsif section.settings.stage_image == blank
-    assign kit_src = 'kit-in-scene.webp' | asset_url
   else
-    assign kit_src = ''
+    assign kit_src = 'kit-in-scene.webp' | asset_url
   endif
 -%}
 
 <span class="ritual__anchor" id="how-it-works" aria-hidden="true"></span>
 <section class="ritual" data-ritual data-phases="{{ phase_count }}" style="--phases: {{ phase_count }}" aria-label="The Arlene ritual">
   <div class="ritual__stage a-silk" data-stage>
-    {%- if stage_src != blank -%}
-      <img class="ritual__bg" data-bg data-plinth="{{ section.settings.stage_plinth_y }}" data-plinth-mobile="{{ section.settings.stage_plinth_y_mobile }}" data-box-x="{{ section.settings.box_x }}" data-box-w="{{ section.settings.box_w }}" data-box-x-mobile="{{ section.settings.box_x_mobile }}" data-box-w-mobile="{{ section.settings.box_w_mobile }}"
-        src="{{ stage_src }}"
-        {%- if section.settings.stage_image_mobile != blank %} data-src-mobile="{{ section.settings.stage_image_mobile | image_url: width: 1290 }}"{% endif %}
-        alt="" width="2400" height="1350" fetchpriority="high">
-      {%- if empty_src != blank -%}
-        {%- comment -%} The same scene without the kit: the stage fades to it once the kit has gone, so no ghost of the box stays behind the chapters {%- endcomment -%}
-        <img class="ritual__bg ritual__bg--empty" data-bg-empty src="{{ empty_src }}" alt="" width="2400" height="1350" loading="lazy">
-      {%- endif -%}
+    <img class="ritual__bg" data-bg data-plinth="{{ section.settings.stage_plinth_y }}" data-plinth-mobile="{{ section.settings.stage_plinth_y_mobile }}" data-box-x="{{ section.settings.box_x }}" data-box-w="{{ section.settings.box_w }}" data-box-x-mobile="{{ section.settings.box_x_mobile }}" data-box-w-mobile="{{ section.settings.box_w_mobile }}"
+      src="{{ stage_src }}"
+      {%- if section.settings.stage_image_mobile != blank %} data-src-mobile="{{ section.settings.stage_image_mobile | image_url: width: 1290 }}"{% endif %}
+      alt="" width="2400" height="1350" fetchpriority="high">
+    {%- if empty_src != blank -%}
+      {%- comment -%} The same scene without the kit: behind the chapters on desktop, and the phone stage, where the kit stands as its own cut-out {%- endcomment -%}
+      <img class="ritual__bg ritual__bg--empty" data-bg-empty src="{{ empty_src }}" alt="" width="2400" height="1350" loading="lazy">
     {%- endif -%}
     <div class="ritual__wash" data-wash-full style="--wash: {{ section.settings.close_wash | default: '#f2e2da' }}"></div>
     {%- for block in section.blocks -%}
@@ -74,7 +70,6 @@
       <p class="a-sub">{{ section.settings.why_line_2 | escape }}</p>
     </div>
 
-    <div class="ritual__obj ritual__cast" data-cast aria-hidden="true"></div>
     <div class="ritual__text ritual__chapter ritual__close" data-close>
       <p class="ritual__days">{{ section.settings.close_eyebrow | escape }}</p>
       <h2>{{ section.settings.close_heading | escape }}</h2>
@@ -85,7 +80,7 @@
     <a class="ritual__skip" data-skip href="{{ cta_url }}">Skip to the kit</a>
 
     <div class="ritual__obj ritual__shadow" data-shadow aria-hidden="true"></div>
-    {%- comment -%} On the way out the whole scene dissolves into the page colour below, so nothing is left standing alone {%- endcomment -%}
+    {%- comment -%} On the way out the scene's lower edge softens into the page colour below {%- endcomment -%}
     <div class="ritual__fadeout" data-fadeout aria-hidden="true"></div>
     <div class="ritual__obj ritual__wheel" data-wheel aria-hidden="true">
       <svg viewBox="0 0 600 600"><defs data-wheel-defs></defs><g data-wheel-rot></g></svg>
@@ -106,55 +101,20 @@
           assign pills_src = 'pack-' | append: block.settings.built_in | append: '-pills.webp' | asset_url
         endif
       -%}
-      <div class="ritual__obj ritual__pack{% if front_src != blank %} has-photo{% endif %}" data-pack data-name="{{ block.settings.name | escape }}" data-color="{{ block.settings.color }}" data-ink="{{ block.settings.text_color }}" {{ block.shopify_attributes }} style="--pack: {{ block.settings.color }}; --pack-ink: {{ block.settings.text_color }}">
-        <div class="ritual__pack-in">
-          <div class="ritual__face">
-            {%- if front_src != blank -%}
-              <img class="ritual__pack-img" src="{{ front_src }}" alt="{{ block.settings.name | escape }} sachet" width="600" height="697" loading="lazy">
-              {%- if pills_src != blank -%}
-                {%- comment -%} The pills lifting out of the sachet: a frame sheet played by scroll (works in every browser, unlike transparent video in Safari) {%- endcomment -%}
-                <canvas class="ritual__pills" data-pills data-src="{{ pills_src }}" data-frames="{{ block.settings.pills_frames }}" data-cols="{{ block.settings.pills_cols }}" data-pack-top="{{ block.settings.pills_pack_top }}" aria-hidden="true"></canvas>
-              {%- endif -%}
-            {%- else -%}
-              <small>ARLENE®</small><strong>{{ block.settings.name | escape }}</strong><small>{{ block.settings.days | escape }}</small>
-            {%- endif -%}
-          </div>
-          <div class="ritual__face ritual__face--back">
-            {%- if block.settings.pack_back != blank -%}
-              <img src="{{ block.settings.pack_back | image_url: width: 600 }}" alt="{{ block.settings.name | escape }} pack, back with capsules" width="300" height="430" loading="lazy">
-            {%- else -%}
-              <small style="color: {{ block.settings.color }}">{{ block.settings.pack_label | escape }}</small>
-              <strong>{{ block.settings.per_day | escape }}</strong>
-              <small>{{ block.settings.pack_count }} packs in your kit</small>
-              <span class="ritual__caps">
-                {%- assign lines = block.settings.ingredients | newline_to_br | split: '<br />' -%}
-                {%- for line in lines -%}<i></i>{%- endfor -%}
-              </span>
-            {%- endif -%}
-          </div>
+      {%- if front_src != blank -%}
+        <div class="ritual__obj ritual__pack" data-pack data-name="{{ block.settings.name | escape }}" data-color="{{ block.settings.color }}" {{ block.shopify_attributes }}>
+          <img class="ritual__pack-img" src="{{ front_src }}" alt="{{ block.settings.name | escape }} sachet" width="600" height="697" loading="lazy">
+          {%- if pills_src != blank -%}
+            {%- comment -%} The pills lifting out of the sachet: a frame sheet played by scroll (works in every browser, unlike transparent video in Safari) {%- endcomment -%}
+            <canvas class="ritual__pills" data-pills data-src="{{ pills_src }}" data-frames="{{ block.settings.pills_frames }}" data-cols="{{ block.settings.pills_cols }}" data-pack-top="{{ block.settings.pills_pack_top }}" aria-hidden="true"></canvas>
+          {%- endif -%}
         </div>
-      </div>
+      {%- endif -%}
     {%- endfor -%}
 
-    {%- comment -%} The kit. With a photo: the closed box, and (optional) the open box it dissolves into. Without: a drawn stand-in. {%- endcomment -%}
-    <div class="ritual__obj ritual__front{% if kit_src != blank %} has-photo{% endif %}{% if section.settings.kit_in_scene %} is-baked{% endif %}" data-front aria-hidden="true">
-      {%- if kit_src != blank -%}
-        <img class="ritual__kit" src="{{ kit_src }}" alt="" width="1400" height="820" fetchpriority="high">
-        {%- comment -%} Scene light on the box: window light from the left, the far side falling into shade. Clipped to the box's own shape. {%- endcomment -%}
-        {%- if section.settings.stage_light_map != blank and section.settings.kit_in_scene == false -%}
-          {%- comment -%} The blossom shadows on the wall continue across the box, so it sits in the same light {%- endcomment -%}
-          <span class="ritual__kit-dapple" data-dapple style="background-image:url('{{ section.settings.stage_light_map | image_url: width: 2400 }}');-webkit-mask-image:url('{{ kit_src }}');mask-image:url('{{ kit_src }}')"></span>
-        {%- endif -%}
-        <span class="ritual__kit-light" style="-webkit-mask-image:url('{{ kit_src }}');mask-image:url('{{ kit_src }}')"></span>
-        {%- if section.settings.box_open_image != blank -%}
-          <img class="ritual__kit ritual__kit--open" data-kit-open src="{{ section.settings.box_open_image | image_url: width: 1400 }}" alt="" width="1400" height="820" loading="lazy">
-        {%- endif -%}
-      {%- else -%}
-        <div><img class="ritual__boxlogo" src="{{ 'arlene-logo.png' | asset_url }}" alt="" width="200" height="46"><span>CYCLE SUPPORT</span></div>
-      {%- endif -%}
-    </div>
-    <div class="ritual__obj ritual__lid{% if kit_src != blank and section.settings.lid_image == blank %} is-hidden{% endif %}" data-lid aria-hidden="true">
-      {%- if section.settings.lid_image != blank -%}<img src="{{ section.settings.lid_image | image_url: width: 1200 }}" alt="" width="640" height="70">{%- endif -%}
+    {%- comment -%} The kit: a cut-out of the scene, laid exactly over it on desktop; on phones it stands on its own over the empty scene {%- endcomment -%}
+    <div class="ritual__obj ritual__front{% if section.settings.kit_in_scene %} is-baked{% endif %}" data-front aria-hidden="true">
+      <img class="ritual__kit" src="{{ kit_src }}" alt="" width="1400" height="820" fetchpriority="high">
     </div>
 
     {%- for block in section.blocks -%}
@@ -192,14 +152,13 @@
     { "type": "text", "id": "heading", "label": "Heading (H1)", "default": "A new rhythm of being." },
     { "type": "text", "id": "subheading", "label": "Subheading", "default": "Come home to your cycle." },
     { "type": "textarea", "id": "value_prop", "label": "What we are, in plain words", "info": "Say plainly what Arlene is. This line is what search engines and AI read first.", "default": "Cycle support supplements for women. Three daily packs, each made for a different phase of your cycle, so your body gets what it needs, when it needs it." },
-    { "type": "text", "id": "highlights", "label": "What you get (separate with |)", "default": "28-day kit | 3 phase packs | 90-day app trial included" },
+    { "type": "text", "id": "highlights", "label": "What you get (separate with |)", "default": "Thoughtful ingredients | Cycle-aware nutrition | A holistic approach | Guided by the app" },
     { "type": "text", "id": "cta_label", "label": "Button label", "default": "Get the Kit" },
     { "type": "url", "id": "cta_link", "label": "Button link" },
     { "type": "header", "content": "Stage (the gallery set)" },
     { "type": "image_picker", "id": "stage_image", "label": "Stage image, desktop (16:9, empty set, no product)" },
     { "type": "image_picker", "id": "stage_image_empty", "label": "Stage image without the kit (optional)", "info": "The same scene with the box removed. Shown behind the chapters." },
     { "type": "checkbox", "id": "kit_in_scene", "label": "The kit is already in the stage image", "info": "Turn on when the designer composited the kit into the scene. The kit layer is then a cut-out of that same image, laid exactly over it.", "default": false },
-    { "type": "image_picker", "id": "stage_light_map", "label": "Stage light map (optional)", "info": "A grayscale copy of the stage image: lets the light and blossom shadows fall across the kit." },
     { "type": "image_picker", "id": "stage_image_mobile", "label": "Stage image, phone (9:16)" },
     { "type": "number", "id": "stage_plinth_y", "label": "Kit base, desktop (% from top of image)", "default": 66 },
     { "type": "number", "id": "stage_plinth_y_mobile", "label": "Kit base, phone (% from top of image)", "default": 66 },
@@ -207,10 +166,8 @@
     { "type": "number", "id": "box_w", "label": "Kit width, desktop (% of image width)", "default": 30 },
     { "type": "number", "id": "box_x_mobile", "label": "Kit position across, phone (% of image width)", "default": 50 },
     { "type": "number", "id": "box_w_mobile", "label": "Kit width, phone (% of image width)", "default": 60 },
-    { "type": "header", "content": "Box images" },
-    { "type": "image_picker", "id": "box_image", "label": "Kit, closed (transparent PNG, background removed)" },
-    { "type": "image_picker", "id": "box_open_image", "label": "Kit, open (transparent PNG, same camera angle)" },
-    { "type": "image_picker", "id": "lid_image", "label": "Box lid (transparent PNG)" },
+    { "type": "header", "content": "The kit" },
+    { "type": "image_picker", "id": "box_image", "label": "Kit (transparent PNG, background removed)", "info": "Leave empty to use the built-in kit." },
     { "type": "header", "content": "Why it's different" },
     { "type": "text", "id": "why_line_1", "label": "Line 1", "default": "Most supplements give your body the same thing every day." },
     { "type": "text", "id": "why_line_2", "label": "Line 2", "default": "Your body doesn't need the same thing every day." },
@@ -219,9 +176,6 @@
     { "type": "text", "id": "close_eyebrow", "label": "Small line above", "default": "Days 1–28 · The full cycle" },
     { "type": "text", "id": "close_heading", "label": "Heading", "default": "Three phases. One ritual." },
     { "type": "textarea", "id": "close_sub", "label": "Line", "default": "Each phase asks something different of your body. One kit answers all three, every month." },
-    { "type": "header", "content": "How it works" },
-    { "type": "text", "id": "how_heading", "label": "Heading", "default": "How it works" },
-    { "type": "text", "id": "how_note", "label": "Note", "default": "Take your pack daily with food. One kit lasts a typical 28 to 30 day cycle." },
     { "type": "header", "content": "Mobile buy bar" },
     { "type": "text", "id": "buybar_title", "label": "Title", "default": "The Arlene Kit" },
     { "type": "text", "id": "buybar_note", "label": "Note", "default": "28 days · 3 phase packs" }
@@ -242,12 +196,10 @@
         { "type": "textarea", "id": "ingredients", "label": "Ingredients (one per line)", "info": "Later: pull from product metafields so it always matches the product page." },
         { "type": "text", "id": "step", "label": "How-it-works step", "default": "Start this pack when your period begins." },
         { "type": "color", "id": "color", "label": "Pack color", "default": "#690713" },
-        { "type": "color", "id": "text_color", "label": "Pack text color", "default": "#fbe9e6" },
         { "type": "color", "id": "wash_color", "label": "Stage wash color", "default": "#f1cfce" },
         { "type": "image_picker", "id": "pack_front", "label": "Pack front (transparent PNG)" },
         { "type": "select", "id": "built_in", "label": "Built-in pack images", "info": "Used when the pickers above are empty.", "options": [ { "value": "none", "label": "None" }, { "value": "release", "label": "Release & Receive" }, { "value": "love", "label": "Love Is the Medicine" }, { "value": "observer", "label": "Become the Observer" } ], "default": "none" },
-        { "type": "image_picker", "id": "pack_back", "label": "Pack back (transparent PNG)" },
-        { "type": "image_picker", "id": "pills_sheet", "label": "Pills animation (frame sheet)", "info": "A grid of animation frames. Plays as the visitor scrolls, in place of the pack turning over." },
+        { "type": "image_picker", "id": "pills_sheet", "label": "Pills animation (frame sheet)", "info": "A grid of animation frames, played as the visitor scrolls." },
         { "type": "number", "id": "pills_frames", "label": "Frames in the sheet", "default": 32 },
         { "type": "number", "id": "pills_cols", "label": "Frames per row", "default": 8 },
         { "type": "number", "id": "pills_pack_top", "label": "Where the sachet starts in each frame (% from top)", "default": 43.8 }

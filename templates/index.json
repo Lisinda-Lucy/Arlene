@@ -30,7 +30,6 @@
             "ingredients": "Vitamin E (x2)\nCholine & Inositol\nCopper 2.5mg\nCalcium Magnesium",
             "step": "Start the red pack when your period begins.",
             "color": "#690713",
-            "text_color": "#fbe9e6",
             "wash_color": "#f1d0d0",
             "built_in": "release"
           }
@@ -51,7 +50,6 @@
             "ingredients": "Vitamin A\nVitamin D\nVitamin E\nCholine & Inositol\nQuercetin\nCalcium Magnesium\nProbiotic with Welmune\nDigestive Enzymes",
             "step": "Switch to pink when bleeding ends.",
             "color": "#fcd3d6",
-            "text_color": "#8b1c3a",
             "wash_color": "#e9c4c9",
             "built_in": "love"
           }
@@ -72,7 +70,6 @@
             "ingredients": "Vitamin B6\nCalcium Magnesium\nVitamin E\nCholine & Inositol",
             "step": "Move to yellow when PMS signs appear.",
             "color": "#c9a136",
-            "text_color": "#fffaf0",
             "wash_color": "#e2d3bf",
             "built_in": "observer"
           }
