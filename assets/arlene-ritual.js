@@ -15,6 +15,8 @@
     const q = (s) => sec.querySelector(s);
     const qa = (s) => [...sec.querySelectorAll(s)];
     const stage = q('[data-stage]');
+    // phones, and tablets held upright, share one layout
+    const isPhone = () => stage.clientWidth < 700 || (stage.clientWidth <= 1100 && stage.clientHeight > stage.clientWidth);
     const packs = qa('[data-pack]'), chapters = qa('[data-chapter]'), washes = qa('[data-wash]');
     const n = packs.length || 1, span = 0.44 / n;
     const kitOpen = q('[data-kit-open]'), kitClosed = q('.ritual__kit:not([data-kit-open])');
@@ -34,9 +36,9 @@
     const front = q('[data-front]'), lid = q('[data-lid]'), shadow = q('[data-shadow]'), cast = q('[data-cast]'), caption = q('[data-caption]');
     const bg = q('[data-bg]'), bgEmpty = q('[data-bg-empty]');
     const baked = front.classList.contains('is-baked');
-    if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
+    if (bg && bg.dataset.srcMobile && isPhone()) bg.src = bg.dataset.srcMobile;
     // on phones the kit stands on the empty scene as its own cut-out, so it can be smaller and kept clear of the copy
-    if (bgEmpty && stage.clientWidth < 700) bgEmpty.loading = 'eager';
+    if (bgEmpty && isPhone()) bgEmpty.loading = 'eager';
     if (bg && !bg.complete) bg.addEventListener('load', () => frame(), { once: true });
     if (kitClosedImg() && !kitClosedImg().complete) kitClosedImg().addEventListener('load', () => frame(), { once: true });
     // Where the kit stands in the stage image: its center, width and base, as % of the image (set in the theme editor).
@@ -84,15 +86,31 @@
     const buybar = document.querySelector('[data-buybar]');
     const siteHeader = document.querySelector('[data-header]');
     const closeEl = q('[data-close]');
-    let chapBottom = 92;
-    const readChapBottom = () => { const c = chapters[0]; if (c) chapBottom = parseFloat(getComputedStyle(c).bottom) || 92; };
-    readChapBottom(); addEventListener('resize', readChapBottom);
+    // measured once (and again on resize / when fonts land), never during scrolling, so phones stay smooth
+    let chapBottom = 92, chapH = 0, headerBottom = 72;
+    const readChapBottom = () => {
+      const c = chapters[0]; if (c) chapBottom = parseFloat(getComputedStyle(c).bottom) || 92;
+      chapH = Math.max(0, ...chapters.map((el) => el.offsetHeight), closeEl ? closeEl.offsetHeight : 0);
+      headerBottom = siteHeader ? siteHeader.getBoundingClientRect().bottom : 72;
+    };
+    readChapBottom(); addEventListener('resize', readChapBottom); addEventListener('load', readChapBottom);
+    if (document.fonts) document.fonts.ready.then(readChapBottom);
     const skip = q('[data-skip]');
+    // Phones run the opening on a quicker clock than desktop: [scroll position, story position] pairs.
+    // The opening and the sachets on the box pass quickly; from the dial on, the pace matches desktop.
+    const PHONE_PACE = [[0, 0], [0.105, 0.16], [0.179, 0.33], [0.30, 0.44], [1, 1]];
+    const pace = (v, from, to) => {
+      for (let k = 1; k < PHONE_PACE.length; k++) {
+        const a = PHONE_PACE[k - 1], b = PHONE_PACE[k];
+        if (v <= b[from]) return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+      }
+      return v;
+    };
     // tapping a phase name on the dial glides the page to that phase
     rotG.addEventListener('click', (e) => {
       const g = e.target.closest('[data-seg]'); if (!g) return;
       const i = segEls.indexOf(g); if (i < 0) return;
-      const target = 0.46 + (i + 0.3) * span;
+      const story = 0.46 + (i + 0.3) * span, target = isPhone() ? pace(story, 1, 0) : story;
       window.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - stage.clientHeight) * target, behavior: 'smooth' });
     });
 
@@ -125,17 +143,10 @@
     };
 
     function frame() {
-      const W = stage.clientWidth, H = stage.clientHeight, m = W < 700;
+      const W = stage.clientWidth, H = stage.clientHeight, m = isPhone(); // phones, and tablets held upright
       const rect = sec.getBoundingClientRect();
       const raw = clamp(-rect.top / (sec.offsetHeight - H));
-      // phones: the opening hands over sooner and the sachets rise as soon as the new line arrives (no empty stretch);
-      // the time saved goes to the line and sachets holding together. From the dial onwards the pace is the same as desktop.
-      const warp = (v) => {
-        const pts = [[0, 0], [0.10, 0.16], [0.17, 0.33], [0.44, 0.44]];
-        for (let k = 1; k < pts.length; k++) if (v <= pts[k][0]) { const [a, b] = pts[k - 1], [c, d] = pts[k]; return b + ((v - a) / (c - a)) * (d - b); }
-        return v;
-      };
-      const p = m ? warp(raw) : raw;
+      const p = m ? pace(raw, 0, 1) : raw;
       geo = stageGeometry(W, H, m);
       // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
       // a kit baked into the scene must match it exactly, except on phones, where the empty scene is shown and the kit is sized on its own
@@ -219,8 +230,7 @@
       // (in-app browsers like WhatsApp and Instagram leave far less height than a full phone screen)
       let panelTop = H;
       if (m) {
-        const hb = (siteHeader ? siteHeader.getBoundingClientRect().bottom : headerH) + 6;
-        const chapH = Math.max(...chapters.map((c) => c.offsetHeight), closeEl ? closeEl.offsetHeight : 0);
+        const hb = headerBottom + 6;
         panelTop = H - chapBottom - chapH;
         const band = Math.max(120, panelTop - hb);
         size = Math.min(W * 0.92, band / 0.86); // the lowest part of the ring may tuck behind the panel
