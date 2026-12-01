@@ -2,22 +2,23 @@
    left of it and the paragraph, button and note on the right, so nothing covers the product.
    The scene melts out of the cream above and into cream below; the footer then opens on its gold hairline.
    Phones: heading, then the scene, then the paragraph and button, centred. */
-.chap{--top:clamp(24px,2.4vw,40px);position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--cream);
-  height:calc(clamp(480px,38vw,620px) + var(--top))}
-.chap__media{position:absolute;inset:var(--top) 0 0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent)}
+.chap{--top:clamp(24px,2.4vw,40px);--mh:clamp(460px,36vw,600px);position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--cream);
+  height:calc(var(--mh) + var(--top))}
+.chap__media{position:absolute;top:var(--top);bottom:0;left:50%;width:100%;transform:translateX(-50%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent),linear-gradient(90deg,#000 0,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent),linear-gradient(90deg,#000 0,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .chap__media picture{position:absolute;inset:0}
-.chap__img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 47%}
+.chap__img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 46%}
 /* soft ivory lift at both sides, so the words read cleanly over the silk and the blossoms */
-.chap__media::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(251,247,241,.62) 0,rgba(251,247,241,.3) 26%,rgba(251,247,241,0) 36%,rgba(251,247,241,0) 64%,rgba(251,247,241,.3) 74%,rgba(251,247,241,.62) 100%)}
+.chap__media::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(251,247,241,.55) 0,rgba(251,247,241,.25) 28%,rgba(251,247,241,0) 38%,rgba(251,247,241,0) 62%,rgba(251,247,241,.25) 72%,rgba(251,247,241,.55) 100%)}
 .chap__head,.chap__foot{position:absolute;z-index:2;top:calc(var(--top) + (100% - var(--top)) / 2);transform:translateY(-50%);text-align:left}
 .chap__head{left:max(var(--gutter),calc((100vw - 1240px) / 2));width:min(370px,25vw)}
-.chap__foot{right:max(var(--gutter),calc((100vw - 1240px) / 2));width:min(330px,23vw)}
+.chap__foot{right:max(var(--gutter),calc((100vw - 1240px) / 2 - 30px));width:min(330px,23vw)}
 .chap__eyebrow{font-family:var(--font-label);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink);margin:0}
 .chap h2{margin:12px 0 0;max-width:none;font-size:clamp(28px,2.8vw,42px)}
 .chap__sub{font:400 var(--h-sub)/1.3 var(--font-display);color:var(--brand);margin:10px 0 0;max-width:none}
 .chap__line{font-size:var(--body);line-height:1.6;margin:0 0 20px;max-width:none}
 .chap__cta{margin:0}
-.chap__note{font-family:var(--font-label);font-size:12px;letter-spacing:.2em;line-height:1.7;text-transform:uppercase;color:var(--gold-ink);margin:14px 0 0;max-width:none}
+/* the note sits under the subheading in the left column */
+.chap__note{font-family:var(--font-label);font-size:12px;letter-spacing:.2em;line-height:1.7;text-transform:uppercase;color:var(--gold-ink);margin:16px 0 0;max-width:none}
 .chap h2[data-reveal]{transition-delay:.05s}.chap__sub[data-reveal]{transition-delay:.15s}.chap__line[data-reveal]{transition-delay:.2s}.chap__cta[data-reveal]{transition-delay:.28s}.chap__note[data-reveal]{transition-delay:.36s}
 
 /* phones and upright tablets: heading, then the scene centred on the box, then the paragraph and button */
@@ -30,5 +31,7 @@
   .chap__media{position:relative;inset:auto;width:100%;aspect-ratio:5/4;margin:12px 0 8px}
   .chap__media::after{display:none}
   .chap__img{object-position:var(--focus-x-m,50%) 50%;transform:scale(1.7)}
+  .chap__media{left:auto;width:100%;transform:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent)}
+  .chap__note{margin-left:auto;margin-right:auto}
 }
 @media(prefers-reduced-motion:reduce){.reveal-on .chap [data-reveal]{opacity:1;transform:none;transition:none}}

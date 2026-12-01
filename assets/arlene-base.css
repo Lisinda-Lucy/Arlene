@@ -122,3 +122,9 @@ p{margin:.8em 0 0;max-width:52ch}
 .a-footer__legal{margin:0;display:flex;gap:20px;align-items:center}
 .a-footer__legal a{display:inline;padding:0;color:#c9b3a6}
 .a-footer__legal a:hover,.a-footer a:hover{color:#fff}
+/* footer: compact, the columns close to the gold hairline and little space under the legal line */
+.a-footer.a-band{padding-block:clamp(36px,3.4vw,52px) clamp(22px,2vw,30px)}
+.a-footer__base{margin-top:clamp(20px,2vw,28px)}
+@media(max-width:700px){.a-footer.a-band{padding-bottom:84px}}
+/* phones: logo full width, then the link columns two by two to save space */
+@media(max-width:700px){.a-footer__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}.a-footer__brand{grid-column:1/-1}}

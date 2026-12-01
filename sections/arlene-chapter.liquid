@@ -21,6 +21,7 @@
     {%- if section.settings.eyebrow != blank -%}<p class="chap__eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
     <h2 id="chap-{{ section.id }}" data-reveal>{{ section.settings.heading | escape }}</h2>
     {%- if section.settings.subheading != blank -%}<p class="chap__sub" data-reveal>{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    {%- if section.settings.note != blank -%}<p class="chap__note" data-reveal>{{ section.settings.note | escape }}</p>{%- endif -%}
   </div>
   {%- if img_src != blank -%}
   <div class="chap__media">
@@ -33,7 +34,6 @@
   <div class="chap__foot">
     {%- if section.settings.line != blank -%}<p class="chap__line" data-reveal>{{ section.settings.line | escape }}</p>{%- endif -%}
     <p class="chap__cta" data-reveal><a class="a-btn" href="{{ section.settings.cta_link | default: '/collections/all' }}">{{ section.settings.cta_label | escape }}</a></p>
-    {%- if section.settings.note != blank -%}<p class="chap__note" data-reveal>{{ section.settings.note | escape }}</p>{%- endif -%}
   </div>
 </section>
 

@@ -17,7 +17,7 @@
       <a class="a-icon{% if customer %} is-in{% endif %}" href="{{ routes.account_url }}" aria-label="{% if customer %}Your account{% else %}Sign in or view your account{% endif %}"{% if customer %} title="Hi, {{ customer.first_name | escape }}"{% endif %}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2c.9-3.7 3.9-6 7.4-6s6.5 2.3 7.4 6"/></svg>
       </a>
-      <a class="a-icon a-icon--bag" href="{{ routes.cart_url }}" aria-label="Bag, {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }}">
+      <a class="a-icon a-icon--bag" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }}">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M5.2 8.4h13.6l-1 11.8H6.2z"/><path d="M8.8 10.6V7.2a3.2 3.2 0 0 1 6.4 0v3.4"/></svg>
         {%- if cart.item_count > 0 -%}<span class="a-icon__count">{{ cart.item_count }}</span>{%- endif -%}
       </a>
