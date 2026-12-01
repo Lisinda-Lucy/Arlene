@@ -13,6 +13,16 @@
       {%- endfor -%}
     </nav>
     <a class="a-header__bag" href="/cart">Bag</a>
+    {%- comment -%} Phones and tablets: a menu button where the bag link sits; the bag moves into the menu. A <details> element, so it opens without script too. {%- endcomment -%}
+    <details class="a-menu" data-menu>
+      <summary class="a-burger" aria-label="Menu"><span></span><span></span><span></span></summary>
+      <nav class="a-menu__panel" aria-label="Menu">
+        {%- for block in section.blocks -%}
+          <a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>
+        {%- endfor -%}
+        <a href="/cart">Bag</a>
+      </nav>
+    </details>
   </div>
 </header>
 <script>
@@ -20,6 +30,13 @@
     var h=document.querySelector('[data-header]');
     function on(){h.classList.toggle('is-solid',window.scrollY>window.innerHeight*0.6||!document.querySelector('[data-ritual]'))}
     addEventListener('scroll',on,{passive:true});document.addEventListener('DOMContentLoaded',on);
+    // close the menu when a link is chosen, on Escape, or on a tap outside it
+    var m=h.querySelector('[data-menu]');
+    if(m){
+      m.addEventListener('click',function(e){if(e.target.closest('.a-menu__panel a'))m.open=false});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}});
+      document.addEventListener('click',function(e){if(m.open&&!m.contains(e.target))m.open=false});
+    }
   })();
 </script>
 
