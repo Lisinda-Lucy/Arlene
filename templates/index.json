@@ -92,24 +92,21 @@
           "type": "screen",
           "settings": {
             "title": "Know your phase",
-            "text": "Each morning, see where you are in your cycle and what your body is asking for.",
-            "alt": "The Arlene app home screen showing day 14 of the cycle"
+            "text": "Each morning, see where you are in your cycle and what your body is asking for."
           }
         },
         "screen-2": {
           "type": "screen",
           "settings": {
             "title": "Reflect",
-            "text": "A few quiet minutes to notice how you are arriving, and what is changing.",
-            "alt": "The Arlene app journal with a daily reflection prompt"
+            "text": "A few quiet minutes to notice how you are arriving, and what is changing."
           }
         },
         "screen-3": {
           "type": "screen",
           "settings": {
             "title": "Be guided",
-            "text": "Meditations made for each phase, from morning activation to evening release.",
-            "alt": "The Arlene app meditation player"
+            "text": "Meditations made for each phase, from morning activation to evening release."
           }
         }
       },
