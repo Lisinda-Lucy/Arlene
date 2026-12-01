@@ -1,23 +1,28 @@
 {%- comment -%}
-  The app: Arlene For Women. An oxblood silk ground with the phone as its own layer.
-  On desktop the section holds still while the screen changes with the scroll (Know your phase, Reflect, Be guided).
-  On phones and upright tablets it scrolls normally and the screens change slowly on their own, or with a tap.
-  Each screen is a block; leave its image empty to use the built-in mockup screens.
+  The app: Arlene For Women. Ivory silk with cherry blossoms; the phone lies on the silk as its own layer, with its shadow falling into the folds.
+  The steps (Know your phase, Reflect, Be guided) light up slowly in turn while on screen, or with a tap.
 {%- endcomment -%}
 {{ 'section-arlene-app.css' | asset_url | stylesheet_tag }}
 {{ 'arlene-reveal.js' | asset_url | script_tag }}
 {{ 'arlene-app.js' | asset_url | script_tag }}
 
 <section class="app" id="app" data-app aria-labelledby="app-{{ section.id }}">
-  <div class="app__stage">
-    {%- if section.settings.bg != blank -%}
-      <picture class="app__bg" aria-hidden="true">
-        {%- if section.settings.bg_mobile != blank -%}
-          <source media="(max-width: 700px), (max-width: 1100px) and (orientation: portrait)" srcset="{{ section.settings.bg_mobile | image_url: width: 1290 }}">
-        {%- endif -%}
-        <img src="{{ section.settings.bg | image_url: width: 2560 }}" srcset="{{ section.settings.bg | image_url: width: 1400 }} 1400w, {{ section.settings.bg | image_url: width: 2560 }} 2560w" sizes="100vw" alt="" loading="lazy">
-      </picture>
-    {%- endif -%}
+    {%- liquid
+      if section.settings.bg != blank
+        assign bg = section.settings.bg | image_url: width: 2560
+      else
+        assign bg = 'app-silk.webp' | asset_url
+      endif
+      if section.settings.bg_mobile != blank
+        assign bg_m = section.settings.bg_mobile | image_url: width: 1290
+      else
+        assign bg_m = bg
+      endif
+    -%}
+    <picture class="app__bg" aria-hidden="true">
+      <source media="(max-width: 700px), (max-width: 1100px) and (orientation: portrait)" srcset="{{ bg_m }}">
+      <img src="{{ bg }}" alt="" loading="lazy">
+    </picture>
     <div class="app__grid">
       <div class="app__intro">
         <p class="app__label" data-reveal>{{ section.settings.label | escape }}</p>
@@ -25,16 +30,14 @@
         <p class="app__body" data-reveal>{{ section.settings.body | escape }}</p>
       </div>
       <div class="app__phone">
-        {%- for block in section.blocks -%}
-          {%- liquid
-            if block.settings.image != blank
-              assign shot = block.settings.image | image_url: width: 680
-            else
-              assign shot = 'app-screen-' | append: forloop.index | append: '.webp' | asset_url
-            endif
-          -%}
-          <img class="app__shot{% if forloop.first %} is-on{% endif %}" src="{{ shot }}" alt="{{ block.settings.alt | escape }}" width="679" height="1400" loading="lazy" {{ block.shopify_attributes }}>
-        {%- endfor -%}
+        {%- liquid
+          if section.settings.phone != blank
+            assign phone = section.settings.phone | image_url: width: 900
+          else
+            assign phone = 'app-phone.webp' | asset_url
+          endif
+        -%}
+        <img class="app__device" src="{{ phone }}" alt="{{ section.settings.phone_alt | escape }}" width="720" height="1048" loading="lazy">
       </div>
       <div class="app__steps">
         <ol>
@@ -55,15 +58,16 @@
         {%- endif -%}
       </div>
     </div>
-  </div>
 </section>
 
 {% schema %}
 {
   "name": "Arlene app",
   "settings": [
-    { "type": "image_picker", "id": "bg", "label": "Background (desktop)", "info": "Silk or texture only, no phone. 2560 x 1440. Leave empty for the built-in oxblood silk." },
-    { "type": "image_picker", "id": "bg_mobile", "label": "Background (phones)", "info": "1290 x 1600. Leave empty to use the desktop image." },
+    { "type": "image_picker", "id": "bg", "label": "Background (desktop)", "info": "Silk or another light scene with no phone in it, 2560 x 1440. Leave empty for the built-in ivory silk." },
+    { "type": "image_picker", "id": "bg_mobile", "label": "Background (phones)", "info": "1290 x 1600. Leave empty to use the desktop image, framed on the blossoms." },
+    { "type": "image_picker", "id": "phone", "label": "Phone image", "info": "The phone on a transparent background, already angled. Leave empty to use the built-in phone." },
+    { "type": "text", "id": "phone_alt", "label": "Phone image description", "default": "The Arlene app open on a gold phone, showing day 14 of the cycle" },
     { "type": "text", "id": "label", "label": "Small line above", "default": "Arlene For Women" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "For the woman becoming more herself." },
     { "type": "textarea", "id": "body", "label": "Text", "default": "Know your phase, reflect, and be guided through every day of your cycle." },
@@ -78,8 +82,6 @@
       "name": "Screen",
       "limit": 3,
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Phone image", "info": "The whole phone on a transparent background, 679 x 1400. Leave empty to use the built-in mockup." },
-        { "type": "text", "id": "alt", "label": "Image description" },
         { "type": "text", "id": "title", "label": "Title" },
         { "type": "textarea", "id": "text", "label": "Text" }
       ]
@@ -88,9 +90,9 @@
   "presets": [{
     "name": "Arlene app",
     "blocks": [
-      { "type": "screen", "settings": { "title": "Know your phase", "text": "Each morning, see where you are in your cycle and what your body is asking for.", "alt": "The Arlene app home screen showing day 14 of the cycle" } },
-      { "type": "screen", "settings": { "title": "Reflect", "text": "A few quiet minutes to notice how you are arriving, and what is changing.", "alt": "The Arlene app journal with a daily reflection prompt" } },
-      { "type": "screen", "settings": { "title": "Be guided", "text": "Meditations made for each phase, from morning activation to evening release.", "alt": "The Arlene app meditation player" } }
+      { "type": "screen", "settings": { "title": "Know your phase", "text": "Each morning, see where you are in your cycle and what your body is asking for." } },
+      { "type": "screen", "settings": { "title": "Reflect", "text": "A few quiet minutes to notice how you are arriving, and what is changing." } },
+      { "type": "screen", "settings": { "title": "Be guided", "text": "Meditations made for each phase, from morning activation to evening release." } }
     ]
   }]
 }
