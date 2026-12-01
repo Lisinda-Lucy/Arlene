@@ -1,0 +1,35 @@
+/* Arlene initiation section */
+@font-face{font-family:Modernline;src:url(modernline.woff2) format("woff2");font-display:swap}
+.init{position:relative;height:clamp(620px,56.5vw,100svh);overflow:hidden;background:#e9dccb;isolation:isolate}
+.init__media{position:absolute;inset:0;overflow:hidden}
+.init__img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:30% 50%;transform:scale(1.06);will-change:transform}
+/* the top edge melts out of the page colour above; the open stone on the right is lifted a touch for the copy */
+.init__media::before,.init__media::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.init__media::before{background:linear-gradient(180deg,var(--cream) 0,rgba(244,236,226,0) 120px)}
+.init__media::after{background:linear-gradient(90deg,rgba(251,247,241,0) 42%,rgba(251,247,241,.34) 70%,rgba(251,247,241,.22))}
+.init__copy{position:absolute;z-index:2;top:50%;transform:translateY(-50%);left:54%;right:max(var(--gutter),env(safe-area-inset-right,0px));max-width:560px}
+.init__eyebrow{font-family:var(--font-label);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#7a5418;margin:0}
+.init h2{font-size:clamp(40px,4.4vw,66px);color:#4a1220;margin-top:14px;max-width:13ch}
+.init__body{font-size:clamp(16px,1.15vw,18px);line-height:1.7;color:#3f1a22;max-width:44ch;margin-top:22px}
+.init__cta{margin-top:30px}
+.init__sign{font-family:Modernline,var(--font-display);font-size:clamp(36px,3.3vw,54px);line-height:1.25;color:var(--brand);margin-top:34px;max-width:none}
+
+/* reveals: only hidden once the script is running, so the copy is always there without it */
+.reveal-on .init [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.reveal-on .init [data-reveal].is-in{opacity:1;transform:none}
+.reveal-on .init [data-reveal="write"]{transform:none;clip-path:inset(0 100% 0 0);transition:opacity .6s ease,clip-path 2.4s cubic-bezier(.45,.1,.25,1)}
+.reveal-on .init [data-reveal="write"].is-in{clip-path:inset(0 0 0 0)}
+.init h2[data-reveal]{transition-delay:.12s}.init__body[data-reveal]{transition-delay:.24s}.init__cta[data-reveal]{transition-delay:.36s}.init__sign[data-reveal]{transition-delay:.6s}
+
+/* phones and upright tablets: the image above, the copy below on the stone colour */
+@media(max-width:700px),(max-width:1100px) and (orientation:portrait){
+  .init{height:auto;background:#ecdfcf}
+  .init__media{position:relative;aspect-ratio:4/5;max-height:78svh;width:100%}
+  .init__img{object-position:var(--focus,12%) 50%}
+  .init__media::after{background:linear-gradient(180deg,rgba(236,223,207,0) 70%,#ecdfcf)}
+  .init__copy{position:relative;top:auto;left:auto;right:auto;transform:none;max-width:620px;margin:0 auto;padding:12px max(var(--gutter),env(safe-area-inset-left,0px)) 64px;text-align:center}
+  .init h2{margin-left:auto;margin-right:auto}
+  .init__body{margin-left:auto;margin-right:auto}
+  .init__sign{font-size:clamp(26px,7.4vw,46px);margin-top:28px}
+}
+@media(prefers-reduced-motion:reduce){.reveal-on .init [data-reveal]{opacity:1;transform:none;clip-path:none;transition:none}.init__img{transform:none}}

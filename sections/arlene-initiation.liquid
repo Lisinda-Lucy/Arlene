@@ -1,0 +1,54 @@
+{%- comment -%}
+  The Initiation: the invitation to the first 3,000 women.
+  A full-bleed scene with the copy on the open stone; on phones the image sits above the copy.
+  Movement is light: the image eases as it scrolls in, the copy rises line by line, the signature writes itself.
+{%- endcomment -%}
+{{ 'section-arlene-initiation.css' | asset_url | stylesheet_tag }}
+{{ 'arlene-reveal.js' | asset_url | script_tag }}
+
+{%- liquid
+  assign img_srcset = ''
+  if section.settings.image != blank
+    assign img_src = section.settings.image | image_url: width: 2400
+    capture img_srcset
+      echo section.settings.image | image_url: width: 900 | append: ' 900w, '
+      echo section.settings.image | image_url: width: 1600 | append: ' 1600w, '
+      echo img_src | append: ' 2400w'
+    endcapture
+  else
+    assign img_src = 'initiation.jpg' | asset_url
+  endif
+-%}
+
+<section class="init" id="initiation" aria-labelledby="init-{{ section.id }}" style="--focus: {{ section.settings.focus_x }}%">
+  <div class="init__media">
+    <img class="init__img" data-parallax src="{{ img_src }}" {% if img_srcset != blank %}srcset="{{ img_srcset }}" sizes="100vw" {% endif %}alt="{{ section.settings.image_alt | escape }}" width="2400" height="1355" loading="lazy">
+  </div>
+  <div class="init__copy">
+    <p class="init__eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>
+    <h2 id="init-{{ section.id }}" data-reveal>{{ section.settings.heading | escape }}</h2>
+    <p class="init__body" data-reveal>{{ section.settings.body | escape }}</p>
+    <p class="init__cta" data-reveal><a class="a-btn" href="{{ section.settings.cta_link | default: '#shop' }}">{{ section.settings.cta_label | escape }}</a></p>
+    {%- if section.settings.signature != blank -%}
+      <p class="init__sign" data-reveal="write">{{ section.settings.signature | escape | replace: '. ', '.<br>' }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Arlene initiation",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Wide scene with open space on the right for the copy. Leave empty to use the built-in image." },
+    { "type": "text", "id": "image_alt", "label": "Image description", "default": "A woman resting against a sunlit stone arch, eyes closed" },
+    { "type": "range", "id": "focus_x", "label": "Phone crop: focus across the image", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 12 },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "The Initiation" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A calling to 3,000 women." },
+    { "type": "textarea", "id": "body", "label": "Text", "default": "We are inviting 3,000 women to experience Arlene Cycle Support through a one or three month journey. An opportunity to create a more intentional relationship with your cycle, your routine and your natural rhythm." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Be part of the Initiation" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "text", "id": "signature", "label": "Signature line (script)", "info": "The script font is trimmed to the letters of this line to keep the page fast. New letters show in the heading font until the font file is updated.", "default": "More than a supplement. A movement." }
+  ],
+  "presets": [{ "name": "Arlene initiation" }]
+}
+{% endschema %}

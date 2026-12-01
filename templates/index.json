@@ -80,9 +80,14 @@
         "phase-2",
         "phase-3"
       ]
+    },
+    "initiation": {
+      "type": "arlene-initiation",
+      "settings": {}
     }
   },
   "order": [
-    "ritual"
+    "ritual",
+    "initiation"
   ]
 }
