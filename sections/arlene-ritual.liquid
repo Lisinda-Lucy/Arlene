@@ -12,6 +12,7 @@
   assign cta_url = section.settings.cta_link | default: '#shop'
 -%}
 
+<span class="ritual__anchor" id="how-it-works" aria-hidden="true"></span>
 <section class="ritual" data-ritual data-phases="{{ phase_count }}" style="--phases: {{ phase_count }}" aria-label="The Arlene ritual">
   <div class="ritual__stage a-silk" data-stage>
     {%- if section.settings.stage_image != blank -%}
@@ -127,6 +128,7 @@
         <p class="ritual__days">{{ block.settings.days | escape }} · {{ block.settings.phase_label | escape }}</p>
         <h2>{{ block.settings.name | escape }}</h2>
         <p>{{ block.settings.body | escape }}</p>
+        {%- if block.settings.step != blank -%}<p class="ritual__step">{{ block.settings.step | escape }}</p>{%- endif -%}
         <p class="ritual__dose">{{ block.settings.per_day | escape }} · {{ block.settings.pack_count }} packs in your kit</p>
         {%- if block.settings.ingredients != blank -%}
           <ul class="ritual__ingredients" aria-label="Inside the {{ block.settings.pack_label | escape }}">
@@ -140,21 +142,6 @@
   </div>
 </section>
 
-<section class="a-band ritual-how" id="how-it-works" aria-labelledby="how-{{ section.id }}">
-  <div class="a-wrap">
-    <h2 id="how-{{ section.id }}">{{ section.settings.how_heading | escape }}</h2>
-    <ol class="ritual-how__steps">
-      {%- for block in section.blocks -%}
-        <li style="--pack: {{ block.settings.color }}">
-          <span class="ritual-how__dot" aria-hidden="true"></span>
-          <h3>{{ block.settings.step | escape }}</h3>
-          <p>{{ block.settings.name | escape }} · {{ block.settings.days | escape }}</p>
-        </li>
-      {%- endfor -%}
-    </ol>
-    <p class="ritual-how__note">{{ section.settings.how_note | escape }}</p>
-  </div>
-</section>
 
 <div class="a-buybar" data-buybar>
   <div><b>{{ section.settings.buybar_title | escape }}</b><br><small>{{ section.settings.buybar_note | escape }}</small></div>

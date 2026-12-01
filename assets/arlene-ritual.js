@@ -35,8 +35,6 @@
     const bg = q('[data-bg]'), bgEmpty = q('[data-bg-empty]');
     const baked = front.classList.contains('is-baked');
     if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
-    // on phones the kit stands on the empty scene as its own cut-out, so it can be smaller and kept clear of the copy
-    if (bgEmpty && stage.clientWidth < 700) bgEmpty.loading = 'eager';
     if (bg && !bg.complete) bg.addEventListener('load', () => frame(), { once: true });
     if (kitClosedImg() && !kitClosedImg().complete) kitClosedImg().addEventListener('load', () => frame(), { once: true });
     // Where the kit stands in the stage image: its center, width and base, as % of the image (set in the theme editor).
@@ -125,12 +123,10 @@
       const p = clamp(-rect.top / (sec.offsetHeight - H));
       geo = stageGeometry(W, H, m);
       // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
-      // a kit baked into the scene must match it exactly, except on phones, where the empty scene is shown and the kit is sized on its own
-      const sceneKit = baked && !(m && bgEmpty);
       if (geo && front.classList.contains('has-photo')) {
         const ratio = kitClosed && kitClosed.naturalWidth ? kitClosed.naturalHeight / kitClosed.naturalWidth : 820 / 1400;
         // a kit cut from the scene must match the scene exactly; a separate photo is kept to a sensible size
-        const w = sceneKit ? geo.width : Math.min(geo.width, W * (m ? 0.6 : 0.84)), h = w * ratio;
+        const w = baked ? geo.width : Math.min(geo.width, W * 0.84), h = w * ratio;
         front.style.width = `${w}px`; front.style.height = `${h}px`;
         front.style.marginLeft = `${-w / 2}px`; front.style.marginTop = `${-h / 2}px`;
       }
@@ -139,11 +135,11 @@
       let boxY = geo ? geo.base - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
       // never let the box sit on the caption at the foot of the screen
       const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      if (!sceneKit) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
+      if (!baked) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
       const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       const room = H / 2 + boxY + fh / 2 - lidH - 14 - introBottom;
-      const sc = sceneKit ? 1 : clamp(room / fh, 0.6, 1);
+      const sc = baked ? 1 : clamp(room / fh, 0.6, 1);
       const boxTop = boxY + fh / 2 - fh * sc; // top edge of the scaled box, relative to stage center
       const lidT = ease(clamp((p - 0.1) / 0.1));
       // in the chapters the kit stays, faint, behind the colour: you can see where each sachet comes from
@@ -154,14 +150,16 @@
       const gT = clamp((p - 0.893) / 0.03);
       const together = 1 - (1 - gT) ** 3;
       // once the section is done and scrolling away, the dial leaves the way it came: shrinking to 82% as it fades
-      const leave = ease(clamp((H - rect.bottom) / (H * 0.4)));
-      if (fadeout) fadeout.style.opacity = leave;
+      // on the way out the composed scene scrolls up intact (nothing left standing alone, no empty screen);
+      // only its lower edge softens into the page colour so it meets the next section without a hard line
+      const leave = 0;
+      if (fadeout) fadeout.style.opacity = clamp((H - rect.bottom) / (H * 0.12));
       // the full cycle brings the kit back to full strength on desktop (its sachets are up in the dial); the copy sits above it
       // the full cycle keeps the chapters' look: the kit at its normal size, faint behind a soft wash, copy over it
       // the kit stays solid; a coloured veil is laid over it in the chapters, so it reads through the layer
       const boxO = 1;
       if (washFull) washFull.style.opacity = together * (1 - leave) * (m ? 0.86 : 0.72);
-      if (bgEmpty) bgEmpty.style.opacity = m ? 1 : chapterIn;
+      if (bgEmpty) bgEmpty.style.opacity = chapterIn;
       const shrink = 1;
       if (close) { close.style.opacity = ease(clamp((gT - 0.45) / 0.55)) * (1 - leave); close.style.visibility = together > 0.01 ? 'visible' : 'hidden'; }
 
@@ -186,7 +184,7 @@
       intro.style.opacity = 1 - clamp((p - 0.11) / 0.05);
       intro.style.visibility = p > 0.165 ? 'hidden' : 'visible';
       caption.style.opacity = 1 - clamp((p - 0.09) / 0.05);
-      why.style.opacity = ease(clamp((p - 0.155) / 0.02)) * (1 - clamp((p - 0.41) / 0.03));
+      why.style.opacity = clamp((p - 0.16) / 0.03) * (1 - clamp((p - 0.41) / 0.03));
 
       // wheel: on the left, as large as the space allows (clear of the header and of the chapter copy on the right)
       const headerH = 72;

@@ -12,12 +12,6 @@
 .ritual__bg~.ritual__intro::before,.ritual__bg~.ritual__why::before{content:"";position:absolute;z-index:-1;inset:-48px -6vw -40px;background:radial-gradient(closest-side,rgba(251,247,241,.82),rgba(251,247,241,.55) 55%,rgba(251,247,241,0));pointer-events:none}
 .ritual__bg~.ritual__intro .a-sub,.ritual__bg~.ritual__why .a-sub{font-weight:400;font-size:clamp(14px,1.15vw,17px);letter-spacing:.26em;color:#3f0f1b}
 .ritual__bg~.ritual__intro h1,.ritual__bg~.ritual__why h2{color:#4a1220}
-/* a soft halo of light around the letters, so the headline and line under it stay crisp over the blossom shadows */
-.ritual__bg~.ritual__intro h1,.ritual__bg~.ritual__why h2,.ritual__bg~.ritual__intro .a-sub,.ritual__bg~.ritual__why .a-sub{text-shadow:0 0 14px rgba(251,247,241,.95),0 0 4px rgba(251,247,241,.9)}
-@media(max-width:700px){
-  .ritual__bg~.ritual__why h2{color:#3f0f1b}
-  .ritual__bg~.ritual__intro::before,.ritual__bg~.ritual__why::before{inset:-40px -16px -36px;background:radial-gradient(closest-side,rgba(251,247,241,.92),rgba(251,247,241,.75) 60%,rgba(251,247,241,0))}
-}
 .ritual__chapter{z-index:9}
 .ritual__intro h1{font-size:clamp(46px,6vw,86px);font-weight:400;line-height:1.02}
 
@@ -96,13 +90,6 @@
 .ritual__ingredients li{padding:7px 0;border-bottom:1px solid rgba(92,26,41,.15)}
 
 
-.ritual-how{background:var(--cream)}
-.ritual-how__steps{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(var(--phases,3),minmax(0,1fr));gap:28px;counter-reset:step}
-.ritual-how__steps li{border-top:1px solid var(--line);padding-top:20px;counter-increment:step}
-.ritual-how__steps h3{font-size:clamp(24px,2.4vw,30px);margin-top:12px}
-.ritual-how__steps p{font-size:14px;color:var(--muted);margin-top:8px}
-.ritual-how__dot{display:block;width:14px;height:14px;border-radius:50%;background:var(--pack)}
-.ritual-how__note{color:var(--ink2);margin-top:32px}
 
 /* No script or reduced motion: a calm static read */
 .ritual.is-static{height:auto}
@@ -126,8 +113,7 @@
   .ritual__chapter h2{font-size:30px}
   .ritual__chapter p{font-size:15px}
   .ritual__ingredients{font-size:13px}
-      .ritual-how__steps{grid-template-columns:minmax(0,1fr)}
-}
+      }
 
 .ritual__close{visibility:hidden}
 
@@ -143,5 +129,7 @@
 @media(max-width:700px){.ritual__bg~.ritual__chapter{padding:18px 20px 20px;left:12px;right:12px}}
 @media(max-width:700px){.ritual__highlights{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;letter-spacing:.16em}.ritual__highlights li{white-space:normal}.ritual__highlights li+li::before{display:none}}
 .ritual__fadeout{position:absolute;left:0;right:0;bottom:0;height:min(30vh,260px);z-index:10;background:linear-gradient(180deg,rgba(244,236,226,0),var(--cream) 92%);opacity:0;pointer-events:none}
-.ritual-how{padding-top:clamp(36px,4.5vw,64px)}
 .ritual.is-static .ritual__fadeout{display:none}
+.ritual__step{font-family:var(--font-display);font-size:19px;line-height:1.35;color:var(--ink);margin-top:12px}
+.ritual__anchor{display:block;position:relative;height:0;top:calc(940vh * .46)}
+@media(max-width:700px){.ritual__anchor{top:calc(810vh * .46)}.ritual__step{font-size:17px;margin-top:8px}}
