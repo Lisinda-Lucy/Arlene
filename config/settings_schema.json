@@ -6,5 +6,17 @@
     "theme_author": "Aingworth",
     "theme_documentation_url": "https://github.com/",
     "theme_support_url": "https://github.com/"
+  },
+  {
+    "name": "Search engines",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "hide_from_search",
+        "label": "Hide this theme from search engines",
+        "default": true,
+        "info": "Adds noindex, nofollow to every page while the new site is in review. Untick on launch day, or Google will drop the store."
+      }
+    ]
   }
 ]

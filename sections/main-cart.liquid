@@ -1,0 +1,25 @@
+<section class="a-band a-basic">
+  <div class="a-wrap">
+    <h1>Your bag</h1>
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" class="a-cart">
+        {%- for item in cart.items -%}
+          <div class="a-cart__row">
+            <a href="{{ item.url }}">{{ item.product.title | escape }}{% unless item.variant.title == 'Default Title' %} · {{ item.variant.title | escape }}{% endunless %}</a>
+            <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="Quantity">
+            <span>{{ item.final_line_price | money }}</span>
+          </div>
+        {%- endfor -%}
+        <p class="a-price">Subtotal {{ cart.total_price | money }}</p>
+        <button class="a-btn a-btn--ghost" type="submit" name="update">Update</button>
+        <button class="a-btn" type="submit" name="checkout">Checkout</button>
+      </form>
+    {%- else -%}
+      <p>Your bag is empty.</p>
+      <p><a class="a-btn" href="{{ routes.root_url }}">Discover the kit</a></p>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{ "name": "Cart", "settings": [] }
+{% endschema %}

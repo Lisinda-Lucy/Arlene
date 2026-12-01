@@ -1,0 +1,15 @@
+<section class="a-band a-basic">
+  <div class="a-wrap">
+    <h1>{{ collection.title | escape }}</h1>
+    {%- paginate collection.products by 24 -%}
+      <ul class="a-grid">
+        {%- for p in collection.products -%}
+          <li><a href="{{ p.url }}">{%- if p.featured_image -%}<img src="{{ p.featured_image | image_url: width: 600 }}" alt="{{ p.featured_image.alt | escape }}" width="600" height="600" loading="lazy">{%- endif -%}<strong>{{ p.title | escape }}</strong><span>{{ p.price | money }}</span></a></li>
+        {%- endfor -%}
+      </ul>
+    {%- endpaginate -%}
+  </div>
+</section>
+{% schema %}
+{ "name": "Collection", "settings": [] }
+{% endschema %}

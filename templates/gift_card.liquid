@@ -1,0 +1,21 @@
+{% layout none %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Your Arlene gift card</title>
+    {{ 'arlene-base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <section class="a-band a-basic"><div class="a-wrap">
+      <h1>{{ gift_card.balance | money }}</h1>
+      <p class="a-sub">Gift card code</p>
+      <p><strong>{{ gift_card.code | format_code }}</strong></p>
+      {%- if gift_card.expired -%}<p>This card has expired.</p>{%- endif -%}
+      <p><a class="a-btn" href="{{ shop.url }}">Shop Arlene</a></p>
+    </div></section>
+  </body>
+</html>

@@ -33,6 +33,9 @@ const getSchema = (src) => { const m = src.match(SCHEMA_RE); return m ? JSON.par
 const strip = (src) => src.replace(SCHEMA_RE, '');
 
 const mock = JSON.parse(await read('preview/mock-data.json'));
+// Theme-wide settings from config/settings_schema.json defaults, as Shopify's `settings` object
+const themeSettings = {};
+for (const g of JSON.parse(await read('config/settings_schema.json'))) for (const d of g.settings || []) if (d.id) themeSettings[d.id] = d.default;
 
 // Turn a raw setting value into what Shopify would hand the template
 function resolve(type, value) {
@@ -82,6 +85,7 @@ async function renderTemplate(name) {
   return engine.parseAndRender(layout, {
     content_for_header: '',
     content_for_layout: body,
+    settings: themeSettings,
     page_title: mock.shop.name,
     page_description: mock.shop.description,
     shop: mock.shop,
@@ -94,4 +98,6 @@ for (const f of await fs.readdir(path.join(root, 'assets'))) {
   await fs.copyFile(path.join(root, 'assets', f), path.join(out, 'assets', f));
 }
 await fs.writeFile(path.join(out, 'index.html'), await renderTemplate('index'));
+// The preview is for review only: tell crawlers to stay away
+await fs.writeFile(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 console.log('Preview built: dist/index.html');

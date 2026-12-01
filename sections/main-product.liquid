@@ -1,0 +1,22 @@
+{%- comment -%} The kit's product page, kept plain until it is designed. Add to bag works. {%- endcomment -%}
+<section class="a-band a-basic">
+  <div class="a-wrap a-product">
+    <div>{%- if product.featured_image -%}<img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.featured_image.alt | escape }}" width="1200" height="1200" loading="eager">{%- endif -%}</div>
+    <div>
+      <h1>{{ product.title | escape }}</h1>
+      <p class="a-price">{{ product.selected_or_first_available_variant.price | money }}</p>
+      {%- form 'product', product -%}
+        {%- if product.variants.size > 1 -%}
+          <select name="id" aria-label="Option">{%- for v in product.variants -%}<option value="{{ v.id }}"{% if v == product.selected_or_first_available_variant %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }} · {{ v.price | money }}</option>{%- endfor -%}</select>
+        {%- else -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        {%- endif -%}
+        <button class="a-btn" type="submit"{% unless product.available %} disabled{% endunless %}>{% if product.available %}Add to bag{% else %}Sold out{% endif %}</button>
+      {%- endform -%}
+      <div class="a-rte">{{ product.description }}</div>
+    </div>
+  </div>
+</section>
+{% schema %}
+{ "name": "Product", "settings": [] }
+{% endschema %}

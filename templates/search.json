@@ -1,0 +1,4 @@
+{
+  "sections": { "main": { "type": "main-basic", "settings": {} } },
+  "order": ["main"]
+}

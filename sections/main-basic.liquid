@@ -1,0 +1,38 @@
+{%- comment -%}
+  One plain, on-brand body for the pages outside the homepage (page, blog, article, search, 404, collection list).
+  Placeholder while the homepage is in review; each page gets its own design later.
+{%- endcomment -%}
+<section class="a-band a-basic">
+  <div class="a-wrap">
+    {%- case request.page_type -%}
+      {%- when 'page' -%}
+        <h1>{{ page.title | escape }}</h1>
+        <div class="a-rte">{{ page.content }}</div>
+      {%- when 'article' -%}
+        <p class="a-sub">{{ article.published_at | date: '%B %-d, %Y' }}</p>
+        <h1>{{ article.title | escape }}</h1>
+        <div class="a-rte">{{ article.content }}</div>
+      {%- when 'blog' -%}
+        <h1>{{ blog.title | escape }}</h1>
+        {%- paginate blog.articles by 12 -%}
+          <ul class="a-list">{%- for a in blog.articles -%}<li><a href="{{ a.url }}">{{ a.title | escape }}</a></li>{%- endfor -%}</ul>
+        {%- endpaginate -%}
+      {%- when 'search' -%}
+        <h1>Search</h1>
+        <form action="{{ routes.search_url }}" method="get" class="a-search"><input type="search" name="q" value="{{ search.terms | escape }}" aria-label="Search"><button class="a-btn">Search</button></form>
+        {%- if search.performed -%}
+          <ul class="a-list">{%- for r in search.results -%}<li><a href="{{ r.url }}">{{ r.title | escape }}</a></li>{%- else -%}<li>Nothing found.</li>{%- endfor -%}</ul>
+        {%- endif -%}
+      {%- when 'list-collections' -%}
+        <h1>Shop</h1>
+        <ul class="a-list">{%- for c in collections -%}<li><a href="{{ c.url }}">{{ c.title | escape }}</a></li>{%- endfor -%}</ul>
+      {%- else -%}
+        <h1>This page has moved on.</h1>
+        <p>The page you were looking for isn't here.</p>
+        <p><a class="a-btn" href="{{ routes.root_url }}">Back to Arlene</a></p>
+    {%- endcase -%}
+  </div>
+</section>
+{% schema %}
+{ "name": "Page content", "settings": [] }
+{% endschema %}

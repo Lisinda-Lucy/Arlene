@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {%- comment -%} In review: keep every page out of search so the new site never competes with the live one. Switch off in Theme settings at launch. {%- endcomment -%}
+    {%- if settings.hide_from_search -%}<meta name="robots" content="noindex, nofollow">{%- endif %}
     <title>{{ page_title }}</title>
     <meta name="description" content="{{ page_description | escape }}">
     {%- comment -%} Brand fonts live in the theme's assets; preload the two seen on the first screen {%- endcomment -%}

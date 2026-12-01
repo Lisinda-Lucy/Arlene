@@ -7,22 +7,42 @@
 {{ 'section-arlene-ritual.css' | asset_url | stylesheet_tag }}
 {{ 'arlene-ritual.js' | asset_url | script_tag }}
 
+{%- comment -%} Images: anything chosen in the editor wins; when a picker is empty the built-in theme image is used, so the theme works on any store straight after upload. {%- endcomment -%}
 {%- liquid
   assign phase_count = section.blocks.size
   assign cta_url = section.settings.cta_link | default: '#shop'
+  if section.settings.stage_image != blank
+    assign stage_src = section.settings.stage_image | image_url: width: 2400
+  else
+    assign stage_src = 'hero-stage.jpg' | asset_url
+  endif
+  if section.settings.stage_image_empty != blank
+    assign empty_src = section.settings.stage_image_empty | image_url: width: 2400
+  elsif section.settings.stage_image == blank
+    assign empty_src = 'hero-stage-empty.jpg' | asset_url
+  else
+    assign empty_src = ''
+  endif
+  if section.settings.box_image != blank
+    assign kit_src = section.settings.box_image | image_url: width: 1400
+  elsif section.settings.stage_image == blank
+    assign kit_src = 'kit-in-scene.webp' | asset_url
+  else
+    assign kit_src = ''
+  endif
 -%}
 
 <span class="ritual__anchor" id="how-it-works" aria-hidden="true"></span>
 <section class="ritual" data-ritual data-phases="{{ phase_count }}" style="--phases: {{ phase_count }}" aria-label="The Arlene ritual">
   <div class="ritual__stage a-silk" data-stage>
-    {%- if section.settings.stage_image != blank -%}
+    {%- if stage_src != blank -%}
       <img class="ritual__bg" data-bg data-plinth="{{ section.settings.stage_plinth_y }}" data-plinth-mobile="{{ section.settings.stage_plinth_y_mobile }}" data-box-x="{{ section.settings.box_x }}" data-box-w="{{ section.settings.box_w }}" data-box-x-mobile="{{ section.settings.box_x_mobile }}" data-box-w-mobile="{{ section.settings.box_w_mobile }}"
-        src="{{ section.settings.stage_image | image_url: width: 2400 }}"
+        src="{{ stage_src }}"
         {%- if section.settings.stage_image_mobile != blank %} data-src-mobile="{{ section.settings.stage_image_mobile | image_url: width: 1290 }}"{% endif %}
         alt="" width="2400" height="1350" fetchpriority="high">
-      {%- if section.settings.stage_image_empty != blank -%}
+      {%- if empty_src != blank -%}
         {%- comment -%} The same scene without the kit: the stage fades to it once the kit has gone, so no ghost of the box stays behind the chapters {%- endcomment -%}
-        <img class="ritual__bg ritual__bg--empty" data-bg-empty src="{{ section.settings.stage_image_empty | image_url: width: 2400 }}" alt="" width="2400" height="1350" loading="lazy">
+        <img class="ritual__bg ritual__bg--empty" data-bg-empty src="{{ empty_src }}" alt="" width="2400" height="1350" loading="lazy">
       {%- endif -%}
     {%- endif -%}
     <div class="ritual__wash" data-wash-full style="--wash: {{ section.settings.close_wash | default: '#f2e2da' }}"></div>
@@ -72,14 +92,28 @@
     </div>
 
     {%- for block in section.blocks -%}
-      <div class="ritual__obj ritual__pack{% if block.settings.pack_front != blank %} has-photo{% endif %}" data-pack data-name="{{ block.settings.name | escape }}" data-color="{{ block.settings.color }}" data-ink="{{ block.settings.text_color }}" {{ block.shopify_attributes }} style="--pack: {{ block.settings.color }}; --pack-ink: {{ block.settings.text_color }}">
+      {%- liquid
+        assign front_src = ''
+        assign pills_src = ''
+        if block.settings.pack_front != blank
+          assign front_src = block.settings.pack_front | image_url: width: 600
+        elsif block.settings.built_in != blank and block.settings.built_in != 'none'
+          assign front_src = 'pack-' | append: block.settings.built_in | append: '-front.webp' | asset_url
+        endif
+        if block.settings.pills_sheet != blank
+          assign pills_src = block.settings.pills_sheet | image_url: width: 3360
+        elsif block.settings.built_in != blank and block.settings.built_in != 'none'
+          assign pills_src = 'pack-' | append: block.settings.built_in | append: '-pills.webp' | asset_url
+        endif
+      -%}
+      <div class="ritual__obj ritual__pack{% if front_src != blank %} has-photo{% endif %}" data-pack data-name="{{ block.settings.name | escape }}" data-color="{{ block.settings.color }}" data-ink="{{ block.settings.text_color }}" {{ block.shopify_attributes }} style="--pack: {{ block.settings.color }}; --pack-ink: {{ block.settings.text_color }}">
         <div class="ritual__pack-in">
           <div class="ritual__face">
-            {%- if block.settings.pack_front != blank -%}
-              <img class="ritual__pack-img" src="{{ block.settings.pack_front | image_url: width: 600 }}" alt="{{ block.settings.name | escape }} sachet" width="600" height="697" loading="lazy">
-              {%- if block.settings.pills_sheet != blank -%}
+            {%- if front_src != blank -%}
+              <img class="ritual__pack-img" src="{{ front_src }}" alt="{{ block.settings.name | escape }} sachet" width="600" height="697" loading="lazy">
+              {%- if pills_src != blank -%}
                 {%- comment -%} The pills lifting out of the sachet: a frame sheet played by scroll (works in every browser, unlike transparent video in Safari) {%- endcomment -%}
-                <canvas class="ritual__pills" data-pills data-src="{{ block.settings.pills_sheet | image_url: width: 3360 }}" data-frames="{{ block.settings.pills_frames }}" data-cols="{{ block.settings.pills_cols }}" data-pack-top="{{ block.settings.pills_pack_top }}" aria-hidden="true"></canvas>
+                <canvas class="ritual__pills" data-pills data-src="{{ pills_src }}" data-frames="{{ block.settings.pills_frames }}" data-cols="{{ block.settings.pills_cols }}" data-pack-top="{{ block.settings.pills_pack_top }}" aria-hidden="true"></canvas>
               {%- endif -%}
             {%- else -%}
               <small>ARLENE®</small><strong>{{ block.settings.name | escape }}</strong><small>{{ block.settings.days | escape }}</small>
@@ -103,15 +137,15 @@
     {%- endfor -%}
 
     {%- comment -%} The kit. With a photo: the closed box, and (optional) the open box it dissolves into. Without: a drawn stand-in. {%- endcomment -%}
-    <div class="ritual__obj ritual__front{% if section.settings.box_image != blank %} has-photo{% endif %}{% if section.settings.kit_in_scene %} is-baked{% endif %}" data-front aria-hidden="true">
-      {%- if section.settings.box_image != blank -%}
-        <img class="ritual__kit" src="{{ section.settings.box_image | image_url: width: 1400 }}" alt="" width="1400" height="820" fetchpriority="high">
+    <div class="ritual__obj ritual__front{% if kit_src != blank %} has-photo{% endif %}{% if section.settings.kit_in_scene %} is-baked{% endif %}" data-front aria-hidden="true">
+      {%- if kit_src != blank -%}
+        <img class="ritual__kit" src="{{ kit_src }}" alt="" width="1400" height="820" fetchpriority="high">
         {%- comment -%} Scene light on the box: window light from the left, the far side falling into shade. Clipped to the box's own shape. {%- endcomment -%}
         {%- if section.settings.stage_light_map != blank and section.settings.kit_in_scene == false -%}
           {%- comment -%} The blossom shadows on the wall continue across the box, so it sits in the same light {%- endcomment -%}
-          <span class="ritual__kit-dapple" data-dapple style="background-image:url('{{ section.settings.stage_light_map | image_url: width: 2400 }}');-webkit-mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}');mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}')"></span>
+          <span class="ritual__kit-dapple" data-dapple style="background-image:url('{{ section.settings.stage_light_map | image_url: width: 2400 }}');-webkit-mask-image:url('{{ kit_src }}');mask-image:url('{{ kit_src }}')"></span>
         {%- endif -%}
-        <span class="ritual__kit-light" style="-webkit-mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}');mask-image:url('{{ section.settings.box_image | image_url: width: 1400 }}')"></span>
+        <span class="ritual__kit-light" style="-webkit-mask-image:url('{{ kit_src }}');mask-image:url('{{ kit_src }}')"></span>
         {%- if section.settings.box_open_image != blank -%}
           <img class="ritual__kit ritual__kit--open" data-kit-open src="{{ section.settings.box_open_image | image_url: width: 1400 }}" alt="" width="1400" height="820" loading="lazy">
         {%- endif -%}
@@ -119,7 +153,7 @@
         <div><img class="ritual__boxlogo" src="{{ 'arlene-logo.png' | asset_url }}" alt="" width="200" height="46"><span>CYCLE SUPPORT</span></div>
       {%- endif -%}
     </div>
-    <div class="ritual__obj ritual__lid{% if section.settings.box_image != blank and section.settings.lid_image == blank %} is-hidden{% endif %}" data-lid aria-hidden="true">
+    <div class="ritual__obj ritual__lid{% if kit_src != blank and section.settings.lid_image == blank %} is-hidden{% endif %}" data-lid aria-hidden="true">
       {%- if section.settings.lid_image != blank -%}<img src="{{ section.settings.lid_image | image_url: width: 1200 }}" alt="" width="640" height="70">{%- endif -%}
     </div>
 
@@ -211,6 +245,7 @@
         { "type": "color", "id": "text_color", "label": "Pack text color", "default": "#fbe9e6" },
         { "type": "color", "id": "wash_color", "label": "Stage wash color", "default": "#f1cfce" },
         { "type": "image_picker", "id": "pack_front", "label": "Pack front (transparent PNG)" },
+        { "type": "select", "id": "built_in", "label": "Built-in pack images", "info": "Used when the pickers above are empty.", "options": [ { "value": "none", "label": "None" }, { "value": "release", "label": "Release & Receive" }, { "value": "love", "label": "Love Is the Medicine" }, { "value": "observer", "label": "Become the Observer" } ], "default": "none" },
         { "type": "image_picker", "id": "pack_back", "label": "Pack back (transparent PNG)" },
         { "type": "image_picker", "id": "pills_sheet", "label": "Pills animation (frame sheet)", "info": "A grid of animation frames. Plays as the visitor scrolls, in place of the pack turning over." },
         { "type": "number", "id": "pills_frames", "label": "Frames in the sheet", "default": 32 },

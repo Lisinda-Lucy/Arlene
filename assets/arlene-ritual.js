@@ -35,6 +35,8 @@
     const bg = q('[data-bg]'), bgEmpty = q('[data-bg-empty]');
     const baked = front.classList.contains('is-baked');
     if (bg && bg.dataset.srcMobile && stage.clientWidth < 700) bg.src = bg.dataset.srcMobile;
+    // on phones the kit stands on the empty scene as its own cut-out, so it can be smaller and kept clear of the copy
+    if (bgEmpty && stage.clientWidth < 700) bgEmpty.loading = 'eager';
     if (bg && !bg.complete) bg.addEventListener('load', () => frame(), { once: true });
     if (kitClosedImg() && !kitClosedImg().complete) kitClosedImg().addEventListener('load', () => frame(), { once: true });
     // Where the kit stands in the stage image: its center, width and base, as % of the image (set in the theme editor).
@@ -123,10 +125,12 @@
       const p = clamp(-rect.top / (sec.offsetHeight - H));
       geo = stageGeometry(W, H, m);
       // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
+      // a kit baked into the scene must match it exactly, except on phones, where the empty scene is shown and the kit is sized on its own
+      const sceneKit = baked && !(m && bgEmpty);
       if (geo && front.classList.contains('has-photo')) {
         const ratio = kitClosed && kitClosed.naturalWidth ? kitClosed.naturalHeight / kitClosed.naturalWidth : 820 / 1400;
         // a kit cut from the scene must match the scene exactly; a separate photo is kept to a sensible size
-        const w = baked ? geo.width : Math.min(geo.width, W * 0.84), h = w * ratio;
+        const w = sceneKit ? geo.width : Math.min(geo.width, W * (m ? 0.6 : 0.84)), h = w * ratio;
         front.style.width = `${w}px`; front.style.height = `${h}px`;
         front.style.marginLeft = `${-w / 2}px`; front.style.marginTop = `${-h / 2}px`;
       }
@@ -135,11 +139,11 @@
       let boxY = geo ? geo.base - H / 2 - fh / 2 : (m ? H * 0.27 : H * 0.24);
       // never let the box sit on the caption at the foot of the screen
       const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      if (!baked) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
+      if (!sceneKit) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
       const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       const room = H / 2 + boxY + fh / 2 - lidH - 14 - introBottom;
-      const sc = baked ? 1 : clamp(room / fh, 0.6, 1);
+      const sc = sceneKit ? 1 : clamp(room / fh, 0.6, 1);
       const boxTop = boxY + fh / 2 - fh * sc; // top edge of the scaled box, relative to stage center
       const lidT = ease(clamp((p - 0.1) / 0.1));
       // in the chapters the kit stays, faint, behind the colour: you can see where each sachet comes from
@@ -159,7 +163,7 @@
       // the kit stays solid; a coloured veil is laid over it in the chapters, so it reads through the layer
       const boxO = 1;
       if (washFull) washFull.style.opacity = together * (1 - leave) * (m ? 0.86 : 0.72);
-      if (bgEmpty) bgEmpty.style.opacity = chapterIn;
+      if (bgEmpty) bgEmpty.style.opacity = m ? 1 : chapterIn;
       const shrink = 1;
       if (close) { close.style.opacity = ease(clamp((gT - 0.45) / 0.55)) * (1 - leave); close.style.visibility = together > 0.01 ? 'visible' : 'hidden'; }
 
