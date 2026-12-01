@@ -37,6 +37,10 @@ p{margin:.8em 0 0;max-width:52ch}
 .skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:10px 16px}
 .skip:focus{left:16px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* reveals (arlene-reveal.js): only hidden once the script is running, so the copy is always there without it */
+.reveal-on [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.reveal-on [data-reveal].is-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal-on [data-reveal]{opacity:1;transform:none;transition:none}}
 
 /* header */
 .a-header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:rgba(255,253,250,.74);-webkit-backdrop-filter:blur(16px) brightness(1.06);backdrop-filter:blur(16px) brightness(1.06);border-bottom:1px solid rgba(255,255,255,.55)}

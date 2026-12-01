@@ -84,10 +84,46 @@
     "initiation": {
       "type": "arlene-initiation",
       "settings": {}
+    },
+    "app": {
+      "type": "arlene-app",
+      "blocks": {
+        "screen-1": {
+          "type": "screen",
+          "settings": {
+            "title": "Know your phase",
+            "text": "Each morning, see where you are in your cycle and what your body is asking for.",
+            "alt": "The Arlene app home screen showing day 14 of the cycle"
+          }
+        },
+        "screen-2": {
+          "type": "screen",
+          "settings": {
+            "title": "Reflect",
+            "text": "A few quiet minutes to notice how you are arriving, and what is changing.",
+            "alt": "The Arlene app journal with a daily reflection prompt"
+          }
+        },
+        "screen-3": {
+          "type": "screen",
+          "settings": {
+            "title": "Be guided",
+            "text": "Meditations made for each phase, from morning activation to evening release.",
+            "alt": "The Arlene app meditation player"
+          }
+        }
+      },
+      "block_order": [
+        "screen-1",
+        "screen-2",
+        "screen-3"
+      ],
+      "settings": {}
     }
   },
   "order": [
     "ritual",
-    "initiation"
+    "initiation",
+    "app"
   ]
 }

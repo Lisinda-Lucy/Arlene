@@ -27,9 +27,7 @@
   100%{opacity:0;transform:translate3d(var(--dx),var(--fall),0) rotate(var(--r))}
 }
 
-/* reveals: only hidden once the script is running, so the copy is always there without it */
-.reveal-on .init [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.reveal-on .init [data-reveal].is-in{opacity:1;transform:none}
+/* reveals: the shared rise is in arlene-base.css; the signature writes itself across instead */
 .reveal-on .init [data-reveal="write"]{transform:none;clip-path:inset(0 100% 0 0);transition:opacity .6s ease,clip-path 2.4s cubic-bezier(.45,.1,.25,1)}
 .reveal-on .init [data-reveal="write"].is-in{clip-path:inset(0 0 0 0)}
 .init h2[data-reveal]{transition-delay:.12s}.init__body[data-reveal]{transition-delay:.24s}.init__cta[data-reveal]{transition-delay:.36s}.init__sign[data-reveal]{transition-delay:.6s}
