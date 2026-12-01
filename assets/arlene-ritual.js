@@ -82,6 +82,11 @@
     const segEls = [...rotG.querySelectorAll('[data-seg]')];
     const labels = segEls.map((g) => g.querySelector('textPath'));
     const buybar = document.querySelector('[data-buybar]');
+    const siteHeader = document.querySelector('[data-header]');
+    const closeEl = q('[data-close]');
+    let chapBottom = 92;
+    const readChapBottom = () => { const c = chapters[0]; if (c) chapBottom = parseFloat(getComputedStyle(c).bottom) || 92; };
+    readChapBottom(); addEventListener('resize', readChapBottom);
     const skip = q('[data-skip]');
     // tapping a phase name on the dial glides the page to that phase
     rotG.addEventListener('click', (e) => {
@@ -122,7 +127,15 @@
     function frame() {
       const W = stage.clientWidth, H = stage.clientHeight, m = W < 700;
       const rect = sec.getBoundingClientRect();
-      const p = clamp(-rect.top / (sec.offsetHeight - H));
+      const raw = clamp(-rect.top / (sec.offsetHeight - H));
+      // phones: the opening hands over sooner and the sachets rise as soon as the new line arrives (no empty stretch);
+      // the time saved goes to the line and sachets holding together. From the dial onwards the pace is the same as desktop.
+      const warp = (v) => {
+        const pts = [[0, 0], [0.10, 0.16], [0.17, 0.33], [0.44, 0.44]];
+        for (let k = 1; k < pts.length; k++) if (v <= pts[k][0]) { const [a, b] = pts[k - 1], [c, d] = pts[k]; return b + ((v - a) / (c - a)) * (d - b); }
+        return v;
+      };
+      const p = m ? warp(raw) : raw;
       geo = stageGeometry(W, H, m);
       // the kit stands where the scene was designed to hold it; without a scene, a fixed spot
       // a kit baked into the scene must match it exactly, except on phones, where the empty scene is shown and the kit is sized on its own
@@ -141,9 +154,16 @@
       const capTop = caption.getBoundingClientRect().top - stage.getBoundingClientRect().top;
       if (!sceneKit) boxY = Math.min(boxY, capTop - H / 2 - fh / 2 - 18);
       // keep the box clear of the opening copy: shrink it (standing on the same spot) if they would overlap
-      const introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+      let introBottom = intro.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+      // phones: the "why" line also sits above the box, with the sachets standing on the lid under it
+      if (m && !sceneKit) introBottom = Math.max(introBottom, why.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + Math.min(70, H * 0.1));
+      // short phone screens: as the "why" line arrives the box glides down into the free stone below it, rather than sitting on the copy
+      if (m && !sceneKit) {
+        const need = introBottom + 14 + lidH - (H / 2 + boxY - fh / 2);
+        if (need > 0) boxY += Math.min(need, Math.max(0, H / 2 - fh / 2 - 24 - boxY)) * ease(clamp((p - 0.12) / 0.06));
+      }
       const room = H / 2 + boxY + fh / 2 - lidH - 14 - introBottom;
-      const sc = sceneKit ? 1 : clamp(room / fh, 0.6, 1);
+      const sc = sceneKit ? 1 : clamp(room / fh, m ? 0.4 : 0.6, 1);
       const boxTop = boxY + fh / 2 - fh * sc; // top edge of the scaled box, relative to stage center
       const lidT = ease(clamp((p - 0.1) / 0.1));
       // in the chapters the kit stays, faint, behind the colour: you can see where each sachet comes from
@@ -194,7 +214,18 @@
       const headerH = 72;
       let size = m ? Math.min(W * 0.92, H * 0.46) : Math.min(H - headerH - 48, W * 0.52 - 48, 720);
       let wx = m ? 0 : -W * 0.22;
-      const wy = m ? -H * 0.2 : headerH / 2;
+      let wy = m ? -H * 0.2 : headerH / 2;
+      // phones: the dial fills the band between the menu bar and the tallest chapter panel, whatever the screen height
+      // (in-app browsers like WhatsApp and Instagram leave far less height than a full phone screen)
+      let panelTop = H;
+      if (m) {
+        const hb = (siteHeader ? siteHeader.getBoundingClientRect().bottom : headerH) + 6;
+        const chapH = Math.max(...chapters.map((c) => c.offsetHeight), closeEl ? closeEl.offsetHeight : 0);
+        panelTop = H - chapBottom - chapH;
+        const band = Math.max(120, panelTop - hb);
+        size = Math.min(W * 0.92, band / 0.86); // the lowest part of the ring may tuck behind the panel
+        wy = hb + size / 2 - H / 2;
+      }
       // full cycle on desktop: the kit is back, so the dial slides left and eases to fit the space beside it
 
       // the dial arrives and leaves the same way: a gentle fade while it grows from, and settles back to, 82%
@@ -249,8 +280,11 @@
         const photoOnly = pk.classList.contains('has-photo') && !pk.querySelector('.ritual__face--back img');
         const flip = pl || photoOnly ? 0 : active ? 180 * ease(clamp((t - 0.32) / 0.2)) - 180 * ease(clamp((t - 0.82) / 0.12)) : 0;
         // on phones the phase name sits at the bottom of the dial, so the sachet stays smaller and higher
-        const fit = pl ? Math.min(big, (hole * 0.98) / (packH / (1 - pl.top))) : big; // sachet and its pills stay inside the ring
-        const drop = pl ? ((packH * fit * (1 / (1 - pl.top) - 1)) / 2) * (m ? 0.4 : 0.75) : 0;
+        let fit = pl ? Math.min(big, (hole * 0.98) / (packH / (1 - pl.top))) : big; // sachet and its pills stay inside the ring
+        const dropK = pl ? ((packH * (1 / (1 - pl.top) - 1)) / 2) * (m ? 0.4 : 0.75) : 0;
+        // phones: the sachet always ends clear above the chapter panel
+        if (m) fit = Math.min(fit, Math.max(0.12, (panelTop - 8 - (H / 2 + wy)) / (packH / 2 + dropK)));
+        const drop = dropK * fit;
         // the pills fall slowly across most of the chapter, then rest so the copy can be read
         if (pl) pl.draw(active ? Math.round(clamp((t - 0.16) / 0.56) * (pl.frames - 1)) : 0);
         // its pills dissolve as the three gather, rather than snapping away
@@ -274,7 +308,8 @@
         const cc = (p - 0.46) / span;
         if (washes[i]) washes[i].style.opacity = clamp((cc - i) / 0.15) * (last ? 1 - together : clamp((i + 1.15 - cc) / 0.15)) * (bg ? (m ? 0.86 : 0.72) : 1);
       });
-      buybar?.classList.toggle('is-on', rect.top < -H * 0.5);
+      // phones: the bar steps aside while the chapters play (the panel needs the room; the closing panel has its own button)
+      buybar?.classList.toggle('is-on', rect.top < -H * 0.5 && !(m && p > 0.42 && rect.bottom > H));
       if (skip) { const on = p > 0.44 && p < 0.88; skip.style.opacity = on ? 1 : 0; skip.style.visibility = on ? 'visible' : 'hidden'; }
     }
 
