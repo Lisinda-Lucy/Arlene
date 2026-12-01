@@ -1,17 +1,21 @@
 /* Arlene base: brand tokens, type, buttons, header, footer. Loaded on every page. */
-/* Brand fonts (web licences to be confirmed before launch). Files sit beside this stylesheet in assets/. */
+/* Brand kit. Two typefaces: Qochy for headlines, Sofia Pro for everything else (labels in spaced capitals).
+   Modernline is a single signature moment, loaded only by the section that uses it.
+   Colour: one ink (oxblood) for text and buttons; the logo burgundy only for the logo and the signature;
+   one antique gold for small labels and fine lines; stone and ivory as the ground. Phase colours stay on the product.
+   Web font licences to be confirmed before launch. */
 @font-face{font-family:Qochy;src:url(qochy.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Sofia Pro";src:url(sofia-pro-300.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Sofia Pro";src:url(sofia-pro-400.woff2) format("woff2");font-weight:400 600;font-display:swap}
-@font-face{font-family:Kosans;src:url(kosans.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{
-  --ivory:#fbf7f1;--cream:#f4ece2;--ink:#5c1a29;--ink2:#7a4450;--muted:#8b6f72;
-  --gold:#b8925a;--brand:#85193c;--gold2:#dcc293;--line:#e3d3c2;
-  --phase1:#9e2a3c;--phase2:#e3a0ad;--phase3:#e6c26a;
+  --ivory:#fbf7f1;--cream:#f4ece2;--stone:#ecdfcf;--line:#e3d3c2;
+  --ink:#4a1220;--ink-deep:#3a0d18;--ink2:#6e3a45;
+  --brand:#85193c;
+  --gold:#b38c52;--gold-ink:#7a5a26;--gold-light:#dcc293;
   --gutter:max(5vw,16px);
   --font-display:Qochy,"Times New Roman",serif;
   --font-body:"Sofia Pro",system-ui,sans-serif;
-  --font-label:Kosans,"Sofia Pro",sans-serif;
+  --font-label:"Sofia Pro",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -27,9 +31,9 @@ p{margin:.8em 0 0;max-width:52ch}
 .a-wrap{max-width:1240px;margin:0 auto}
 .a-silk{background:radial-gradient(120% 80% at 15% 0%,#fffbf5 0%,transparent 55%),radial-gradient(80% 70% at 100% 100%,#f0dfcf 0%,transparent 60%),linear-gradient(165deg,#f8f0e6,#efe2d2 55%,#f7ece1)}
 .a-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 32px;background:var(--ink);color:#fff;text-decoration:none;font:400 13px var(--font-label);letter-spacing:.24em;border:1px solid var(--ink);border-radius:2px;cursor:pointer;text-transform:uppercase}
-.a-btn:hover{background:#43111d}
+.a-btn:hover{background:var(--ink-deep)}
 .a-btn--ghost{background:transparent;color:var(--ink)}
-.a-btn--ghost:hover{background:rgba(92,26,41,.06)}
+.a-btn--ghost:hover{background:rgba(74,18,32,.06)}
 .skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:10px 16px}
 .skip:focus{left:16px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -56,10 +60,10 @@ p{margin:.8em 0 0;max-width:52ch}
 .a-menu__panel a:last-child{border-bottom:0}
 
 /* footer */
-.a-footer{background:#3f111c;color:#ecdccd;font-size:14px}
+.a-footer{background:var(--ink-deep);color:#ecdccd;font-size:14px}
 .a-footer__grid{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px;max-width:1240px;margin:0 auto}
 .a-footer a{color:#ecdccd;text-decoration:none;display:block;padding:3px 0}
-.a-footer h4{font:400 12px var(--font-label);letter-spacing:.16em;color:var(--gold2);margin:0 0 8px;text-transform:uppercase}
+.a-footer h4{font:400 12px var(--font-label);letter-spacing:.16em;color:var(--gold-light);margin:0 0 8px;text-transform:uppercase}
 .a-footer .a-logo{color:#f6e7d8}
 .a-footer__disclaimer{max-width:1240px;margin:36px auto 0;border-top:1px solid #6a2a39;padding-top:18px;font-size:13px;color:#c9b3a6}
 
