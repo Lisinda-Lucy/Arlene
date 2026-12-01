@@ -67,3 +67,5 @@
 @media(prefers-reduced-motion:reduce){.app__step,.app__step-text{transition:none}}
 /* desktop: the signature reads as one line, so the section stays compact */
 @media(min-width:701px) and (orientation:landscape),(min-width:1101px){.app__sign>span,.reveal-on .app__sign[data-reveal="write"]>span{display:inline-block}.app__sign>span+span{margin-left:.35em}.app__sign{translate:calc(clamp(0px,12vw,260px) / 2) 0}}
+/* the bottom settles into cream, where the closing section picks up */
+.app::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(60px,5vw,90px);background:linear-gradient(0deg,var(--cream),rgba(244,236,226,0));pointer-events:none}

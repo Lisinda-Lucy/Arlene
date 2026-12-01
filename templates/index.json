@@ -122,11 +122,15 @@
         "statement-4",
         "statement-5"
       ],
-      "settings": {}
+      "settings": {
+        "image": "shopify://shop_images/arlene_who_is_it_for.png",
+        "inset": true
+      }
     },
     "initiation": {
       "type": "arlene-initiation",
       "settings": {
+        "image": "shopify://shop_images/AaIt8E1GRbW_9S1Hxs_Uvg-AaIt8E1GV-XhuvWVlQmeyw.png",
         "cta_label": "Accept the invitation"
       }
     },
@@ -193,21 +197,23 @@
         "feature-4"
       ],
       "settings": {
+        "phone": "shopify://shop_images/arlene-app-phone.png",
         "subheading": "Your rhythm, right by your side."
       }
     },
     "chapter": {
       "type": "arlene-chapter",
       "settings": {
-        "image": "shopify://shop_images/ARLENE_Natural_Photoshoot.png"
+        "image": "shopify://shop_images/closing_image_3.png",
+        "line": "Choose your one- or three-month Arlene Cycle Support experience and begin exploring a more intentional relationship with your cycle."
       }
     }
   },
   "order": [
     "ritual",
-    "who",
     "initiation",
     "app",
+    "who",
     "chapter"
   ]
 }
