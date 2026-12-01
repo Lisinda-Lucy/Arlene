@@ -1,8 +1,8 @@
 {%- comment -%}
   Your next chapter: the closing invitation. The opened Arlene box rests on ivory silk in late golden light,
   the journey come full circle from the closed box in the hero.
-  Desktop: one calm, centred moment. The heading sits on the quiet wall above the box, the line and the button on the silk below.
-  Phones: heading, photo, then the line and button, stacked on the cream.
+  Desktop: the photo fills the section with the box right of centre; the words sit left-aligned on the open silk to its left.
+  Phones: the words first on the cream, then the photo.
   It melts out of the App's silk at the top and into the burgundy footer at the bottom, each over a thin band.
   id="shop" so every "Get the Kit" link on the page (#shop) lands here until the shop page exists.
 {%- endcomment -%}
@@ -26,12 +26,11 @@
       <img class="chap__img" src="{{ img_src }}" alt="{{ section.settings.image_alt | escape }}" width="2880" height="1440" loading="lazy">
     </picture>
   </div>
-  <div class="chap__head">
+  <div class="chap__copy">
     <h2 id="chap-{{ section.id }}" data-reveal>{{ section.settings.heading | escape }}</h2>
     {%- if section.settings.subheading != blank -%}<p class="chap__sub" data-reveal>{{ section.settings.subheading | escape }}</p>{%- endif -%}
-  </div>
-  <div class="chap__foot">
     {%- if section.settings.line != blank -%}<p class="chap__line" data-reveal>{{ section.settings.line | escape }}</p>{%- endif -%}
+    {%- if section.settings.line_2 != blank -%}<p class="chap__line" data-reveal>{{ section.settings.line_2 | escape }}</p>{%- endif -%}
     <p class="chap__cta" data-reveal><a class="a-btn" href="{{ section.settings.cta_link | default: '/collections/all' }}">{{ section.settings.cta_label | escape }}</a></p>
   </div>
 </section>
@@ -40,11 +39,12 @@
 {
   "name": "Arlene next chapter",
   "settings": [
-    { "type": "image_picker", "id": "image", "label": "Image", "info": "Wide scene (2:1) with the product centred, a quiet wall above it for the heading and silk below for the button. Until one is set, the App section's silk is shown as a stand-in." },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Wide scene (2:1) with the product right of centre and open silk on the left for the words. Until one is set, the App section's silk is shown as a stand-in." },
     { "type": "text", "id": "image_alt", "label": "Image description", "default": "The Arlene cycle support kit, opened to show its three phases, resting on ivory silk with cherry blossoms" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Your next chapter starts here." },
     { "type": "text", "id": "subheading", "label": "Line under the heading", "default": "A new rhythm of being begins with you." },
-    { "type": "textarea", "id": "line", "label": "What she gets", "default": "Three phase packs for your whole cycle, plus a complimentary 90-day app trial." },
+    { "type": "textarea", "id": "line", "label": "First paragraph", "default": "Choose your one- or three-month Arlene Cycle Support experience and begin exploring a more intentional relationship with your cycle." },
+    { "type": "textarea", "id": "line_2", "label": "Second paragraph", "default": "Every phase includes a complimentary 90-day trial of the Arlene App, featuring cycle tracking, supplement reminders and both human and digital guidance." },
     { "type": "text", "id": "cta_label", "label": "Button label", "default": "Get the Kit" },
     { "type": "url", "id": "cta_link", "label": "Button link", "info": "Point this to the shop page or the kit's product page once it exists." }
   ],

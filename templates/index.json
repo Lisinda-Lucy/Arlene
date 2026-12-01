@@ -198,7 +198,9 @@
     },
     "chapter": {
       "type": "arlene-chapter",
-      "settings": {}
+      "settings": {
+        "image": "shopify://shop_images/ARLENE_Natural_Photoshoot.png"
+      }
     }
   },
   "order": [
