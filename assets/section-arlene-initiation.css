@@ -1,5 +1,5 @@
 /* Arlene initiation section */
-.init{position:relative;height:clamp(620px,56.5vw,100svh);overflow:hidden;background:var(--stone);isolation:isolate}
+.init{position:relative;height:clamp(620px,53vw,100svh);overflow:hidden;background:var(--stone);isolation:isolate}
 .init__media{position:absolute;inset:0;overflow:hidden}
 .init__img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:30% 50%;transform:scale(1.06);will-change:transform}
 /* the top edge melts out of the page colour above; the open stone on the right is lifted a touch for the copy */
@@ -7,14 +7,14 @@
 .init__media::before{background:linear-gradient(180deg,var(--cream) 0,rgba(244,236,226,0) 120px)}
 .init__media::after{background:linear-gradient(90deg,rgba(251,247,241,0) 42%,rgba(251,247,241,.34) 70%,rgba(251,247,241,.22))}
 /* the bottom melts into the stone, so the next section runs on without a hard edge */
-.init::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(140px,16vw,280px);background:linear-gradient(0deg,var(--stone) 0,rgba(236,223,207,.85) 30%,rgba(236,223,207,0));pointer-events:none;z-index:1}
+.init::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(56px,5vw,84px);background:linear-gradient(0deg,var(--stone) 0,rgba(236,223,207,.6) 40%,rgba(236,223,207,0));pointer-events:none;z-index:1}
 .init__copy{position:absolute;z-index:2;top:50%;transform:translateY(-50%);left:54%;right:max(var(--gutter),env(safe-area-inset-right,0px));max-width:560px}
 .init__eyebrow{font-family:var(--font-label);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink);margin:0}
 .init h2{color:var(--ink);margin-top:14px;max-width:15ch}
 .init__body{font-size:var(--body);line-height:1.7;color:var(--ink);max-width:44ch;margin-top:22px}
 .init__cta{margin-top:30px}
 /* each sentence of the signature keeps to one line on every screen */
-.init__sign{font-family:Modernline,var(--font-display);font-size:clamp(28px,2.9vw,50px);line-height:1.25;color:var(--brand);margin-top:34px;max-width:none;white-space:nowrap}
+.init__sign{font-family:Modernline,var(--font-display);font-size:clamp(28px,2.9vw,50px);line-height:1.25;color:var(--brand);margin-top:clamp(52px,5vw,84px);max-width:none;white-space:nowrap}
 
 /* petals: a few drift through the open stone, only while the section is on screen */
 .init__petals{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}

@@ -81,9 +81,54 @@
         "phase-3"
       ]
     },
+    "who": {
+      "type": "arlene-who",
+      "blocks": {
+        "statement-1": {
+          "type": "statement",
+          "settings": {
+            "text": "You want to understand your cycle, not just track it."
+          }
+        },
+        "statement-2": {
+          "type": "statement",
+          "settings": {
+            "text": "You're ready for a routine that feels intentional."
+          }
+        },
+        "statement-3": {
+          "type": "statement",
+          "settings": {
+            "text": "You want to feel at home in your body again."
+          }
+        },
+        "statement-4": {
+          "type": "statement",
+          "settings": {
+            "text": "You'd love guidance, not guesswork."
+          }
+        },
+        "statement-5": {
+          "type": "statement",
+          "settings": {
+            "text": "You're simply ready to begin."
+          }
+        }
+      },
+      "block_order": [
+        "statement-1",
+        "statement-2",
+        "statement-3",
+        "statement-4",
+        "statement-5"
+      ],
+      "settings": {}
+    },
     "initiation": {
       "type": "arlene-initiation",
-      "settings": {}
+      "settings": {
+        "cta_label": "Accept the invitation"
+      }
     },
     "app": {
       "type": "arlene-app",
@@ -147,12 +192,20 @@
         "feature-3",
         "feature-4"
       ],
+      "settings": {
+        "subheading": "Your rhythm, right by your side."
+      }
+    },
+    "chapter": {
+      "type": "arlene-chapter",
       "settings": {}
     }
   },
   "order": [
     "ritual",
+    "who",
     "initiation",
-    "app"
+    "app",
+    "chapter"
   ]
 }

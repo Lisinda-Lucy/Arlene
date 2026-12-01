@@ -146,3 +146,5 @@
   .ritual__ingredients{font-size:14px}
   .ritual__days{font-size:14px}
 }
+/* desktop: the closing card sits lower, filling the open space beside the dial as the scroll story ends */
+@media(min-width:701px) and (orientation:landscape),(min-width:1101px){.ritual .ritual__close{top:63%}}

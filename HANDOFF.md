@@ -73,13 +73,15 @@ Melissa's final flow: Hero, A Calling to 3,000 Women, Method/Cycle Wheel, Three-
 
 **4. Optional, recommended: short FAQ** (above the footer or on the shop page). Five to seven questions: when do I start, what is in each pack, how many per day, can I take it with birth control or other supplements (point to a doctor), shipping, subscription cancellation, how the app trial works. Use `<details>` accordions styled with gold rules.
 
-### B. Copy check against Melissa's brief (flag to IU before changing)
+### B. Copy decisions (settled December 1, 2026; do not change back to the brief)
 
-- App subheading: Melissa's brief says "Your rhythm, right by your side." The site uses "Your rhythm. Your journey. Your way.", which she assigned to Who It's For. Recommend swapping when Who It's For is built.
-- App feature: brief says "SUPPLEMENT REMINDERS"; site says "Ritual reminders".
-- App CTA: brief has "EXPLORE THE APP"; site has none yet (setting exists, label empty) until the app page exists.
-- App closing line: brief says "More supported. A more connected you."; site says "More supported. More connected to you." (IU's choice; confirm.)
-- Initiation CTA: brief says "BE PART OF THE INITIATION"; site says "BEGIN YOUR RITUAL". Confirm which.
+Melissa's brief is the starting point; where it broke the flow or the luxury feel, the site wording wins.
+
+- App subheading: "Your rhythm, right by your side." (Melissa's line). "Your rhythm. Your journey. Your way." belongs to Who It's For only.
+- App feature: "Ritual reminders" stays ("Supplement" reads clinical; "ritual" is the brand's language).
+- App closing line: "More supported. More connected to you." stays (keeps the More… More… rhythm).
+- Initiation CTA: "Accept the invitation" (Lucy's decision, December 1, 2026; answers the heading "An invitation to the first 3,000 women." and stays distinct from GET THE KIT). Not "Begin your ritual" or "Be part of the Initiation".
+- App CTA: none until the app page or store listing exists. Then "Explore the app".
 
 ### C. Navigation and header (requested by IU)
 

@@ -1,0 +1,87 @@
+{%- comment -%}
+  Who It's For: the "this is me" moment between the Ritual (how it works) and the Initiation (the invitation).
+  Three women, one in each phase color, in conversation in the same morning light as the Initiation.
+  Mirrors the Initiation: the women sit on the right, the copy rests on the calm sunlit wall to the left.
+  The statements are blocks, one per line, styled like the App features with fine gold rules.
+  On phones the image sits above the copy, the same pattern as the Initiation. With no phone image set,
+  the desktop image is framed on the women on the right (see the phone crop focus setting).
+{%- endcomment -%}
+{{ 'section-arlene-who.css' | asset_url | stylesheet_tag }}
+{{ 'arlene-reveal.js' | asset_url | script_tag }}
+
+{%- liquid
+  if section.settings.image != blank
+    assign img_src = section.settings.image | image_url: width: 2400
+  else
+    assign img_src = 'who-for.webp' | asset_url
+  endif
+  if section.settings.image_mobile != blank
+    assign img_m = section.settings.image_mobile | image_url: width: 1200
+  elsif section.settings.image != blank
+    assign img_m = section.settings.image | image_url: width: 1400
+  else
+    assign img_m = 'who-for-mobile.webp' | asset_url
+  endif
+-%}
+
+<section class="who{% if section.settings.inset %} who--inset{% endif %}" id="who-its-for" aria-labelledby="who-{{ section.id }}" style="--focus: {{ section.settings.focus_x }}%">
+  <div class="who__media">
+    {%- if section.settings.inset -%}<div class="who__wall" style="background-image:url({{ img_src }})" aria-hidden="true"></div>{%- endif -%}
+    <picture>
+      <source media="(max-width: 700px), (max-width: 1100px) and (orientation: portrait)" srcset="{{ img_m }}">
+      <img class="who__img" src="{{ img_src }}" alt="{{ section.settings.image_alt | escape }}" width="2032" height="941" loading="lazy">
+    </picture>
+  </div>
+  <div class="who__copy">
+    {%- if section.settings.eyebrow != blank -%}<p class="who__eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2 id="who-{{ section.id }}" data-reveal>{{ section.settings.heading | escape | replace: ' / ', '<br>' }}</h2>
+    {%- if section.settings.subheading != blank -%}<p class="who__sub" data-reveal>{{ section.settings.subheading | escape }}</p>{%- endif -%}
+    {%- if section.settings.intro != blank -%}<p class="who__intro" data-reveal>{{ section.settings.intro | escape }}</p>{%- endif -%}
+    <ul class="who__list">
+      {%- for block in section.blocks -%}
+        <li data-reveal {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- if section.settings.signature != blank -%}
+    <p class="who__sign" data-reveal="write"><span>{{ section.settings.signature | escape | replace: '. ', '.</span><span>' }}</span></p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Arlene who it's for",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image (desktop)", "info": "Wide scene (about 2:1) with the women on the right and calm open wall on the left for the copy. Leave empty for the built-in image." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Image (phones)", "info": "5:4, with all the women in frame. Leave empty to use the built-in crop." },
+    { "type": "checkbox", "id": "inset", "label": "Soften and extend the wall", "info": "For an image that is not yet graded or has the women close to the left: lightens it to match the Initiation and extends the wall on the left for the copy. Leave off for an image that is already graded and wide.", "default": false },
+    { "type": "text", "id": "image_alt", "label": "Image description", "default": "Three women of different ages in soft silk, talking together against a sunlit stone wall" },
+    { "type": "range", "id": "focus_x", "label": "Phone crop: focus across the image", "info": "Only used when no phone image is set.", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 100 },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Who it's for" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Use ' / ' to start a new line.", "default": "For the woman becoming / more herself." },
+    { "type": "text", "id": "subheading", "label": "Line under the heading", "default": "Your rhythm. Your journey. Your way." },
+    { "type": "text", "id": "signature", "label": "Handwritten line (script)", "info": "Sits over the women's silk on desktop. The script font is trimmed to the letters A M a c d e h l m n o p r s t u v y and . , ' so other letters show in the heading font until the font file is updated." },
+    { "type": "textarea", "id": "intro", "label": "Text before the list", "default": "Arlene is for women who want to understand their menstrual cycle more deeply, create a more intentional daily ritual and feel more connected to their natural rhythm." }
+  ],
+  "blocks": [
+    {
+      "type": "statement",
+      "name": "Statement",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Line", "default": "You're simply ready to begin." }
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "Arlene who it's for",
+    "blocks": [
+      { "type": "statement", "settings": { "text": "You want to understand your cycle, not just track it." } },
+      { "type": "statement", "settings": { "text": "You're ready for a routine that feels intentional." } },
+      { "type": "statement", "settings": { "text": "You want to feel at home in your body again." } },
+      { "type": "statement", "settings": { "text": "You'd love guidance, not guesswork." } },
+      { "type": "statement", "settings": { "text": "You're simply ready to begin." } }
+    ]
+  }]
+}
+{% endschema %}
